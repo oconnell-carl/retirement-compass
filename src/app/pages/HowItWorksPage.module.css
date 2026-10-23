@@ -1,0 +1,67 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  max-width: 46rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lede {
+  font-size: var(--text-lg);
+  color: var(--ink-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--ink-2);
+}
+
+.section h2 {
+  color: var(--ink);
+}
+
+.rules {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rules > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rules dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rules dd {
+  margin: 0;
+}
+
+.steps,
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .rules > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

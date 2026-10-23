@@ -1,0 +1,140 @@
+/*
+ * Design tokens. "Survey map": cool survey-white paper, Atlantic slate ink, contour green.
+ * Chart series colours were checked with the dataviz palette validator (lightness band,
+ * chroma floor, colour-blind separation, contrast) in both modes. Keep the series order.
+ */
+
+:root {
+  color-scheme: light;
+
+  --paper: #f6f8f7;
+  --surface: #ffffff;
+  --surface-sunk: #edf1ef;
+  --ink: #1c3341;
+  --ink-2: #41535e;
+  --ink-3: #5e707a;
+  --rule: #d6dfdc;
+  --rule-strong: #b9c6c2;
+
+  --accent: #1d6b53;
+  --accent-hover: #175643;
+  --accent-ink: #ffffff;
+  --accent-wash: #e3efe9;
+  --focus: #2e78c2;
+
+  --critical: #b23a2a;
+  --critical-wash: #f8e6e2;
+  --waypoint: #d18c0b;
+  --waypoint-ink: #8a5a00;
+
+  /* Income sources, stacked bottom to top in this order. */
+  --series-state-pension: #2e78c2;
+  --series-earnings: #d18c0b;
+  --series-db: #8c5bbf;
+  --series-drawdown: #1f8f6a;
+  --series-savings: #da6434;
+
+  /* Contour bands on the lifetime chart (one hue, sequential). */
+  --contour: #1f8f6a;
+  --contour-outer: rgb(31 143 106 / 0.1);
+  --contour-inner: rgb(31 143 106 / 0.14);
+
+  --grid: #e3e9e7;
+  --axis: #b9c6c2;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* Type scale after Bringhurst: 12 14 16 18 21 24 36 48 60. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius: 4px;
+  --measure: 38rem;
+  --page: 72rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  --shadow-drawer: 0 0 0 1px rgb(28 51 65 / 0.08), -16px 0 40px rgb(28 51 65 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #0e1c24;
+    --surface: #14262f;
+    --surface-sunk: #0b171e;
+    --ink: #e3ecea;
+    --ink-2: #b3c3c7;
+    --ink-3: #8da2aa;
+    --rule: #243a45;
+    --rule-strong: #34505d;
+    --accent: #5fc4a0;
+    --accent-hover: #7dd3b4;
+    --accent-ink: #0e1c24;
+    --accent-wash: #143a31;
+    --focus: #6aaef0;
+    --critical: #f08a76;
+    --critical-wash: #3a1f1b;
+    --waypoint: #e2b04a;
+    --waypoint-ink: #e2b04a;
+    --series-state-pension: #4289d2;
+    --series-earnings: #bc8519;
+    --series-db: #9873cc;
+    --series-drawdown: #22976f;
+    --series-savings: #d06b3c;
+    --contour: #3fb08a;
+    --contour-outer: rgb(63 176 138 / 0.12);
+    --contour-inner: rgb(63 176 138 / 0.17);
+    --grid: #1d323d;
+    --axis: #34505d;
+    --shadow-drawer: 0 0 0 1px rgb(0 0 0 / 0.4), -16px 0 40px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0e1c24;
+  --surface: #14262f;
+  --surface-sunk: #0b171e;
+  --ink: #e3ecea;
+  --ink-2: #b3c3c7;
+  --ink-3: #8da2aa;
+  --rule: #243a45;
+  --rule-strong: #34505d;
+  --accent: #5fc4a0;
+  --accent-hover: #7dd3b4;
+  --accent-ink: #0e1c24;
+  --accent-wash: #143a31;
+  --focus: #6aaef0;
+  --critical: #f08a76;
+  --critical-wash: #3a1f1b;
+  --waypoint: #e2b04a;
+  --waypoint-ink: #e2b04a;
+  --series-state-pension: #4289d2;
+  --series-earnings: #bc8519;
+  --series-db: #9873cc;
+  --series-drawdown: #22976f;
+  --series-savings: #d06b3c;
+  --contour: #3fb08a;
+  --contour-outer: rgb(63 176 138 / 0.12);
+  --contour-inner: rgb(63 176 138 / 0.17);
+  --grid: #1d323d;
+  --axis: #34505d;
+  --shadow-drawer: 0 0 0 1px rgb(0 0 0 / 0.4), -16px 0 40px rgb(0 0 0 / 0.45);
+}

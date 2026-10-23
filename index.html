@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-IE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retirement Compass: Irish pension and retirement planner</title>
+    <meta
+      name="description"
+      content="Plan your retirement in Ireland. See how your pensions, State Pension and savings carry you year by year, with Irish tax rules from Budget 2027. Free, private, no account."
+    />
+    <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1c24" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Retirement Compass" />
+    <meta
+      property="og:description"
+      content="An Irish retirement planner for individuals and couples. Pensions, State Pension, tax and drawdown, year by year."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply a saved theme before first paint to avoid a flash of the wrong colours.
+      try {
+        const saved = JSON.parse(localStorage.getItem('retirement-compass') || '{}').state?.theme
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript
+      >Retirement Compass needs JavaScript to run the calculations in your browser.</noscript
+    >
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

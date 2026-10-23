@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { stroke: #1c3341; fill: #1c3341; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #e3ecea; fill: #e3ecea; } }
+  </style>
+  <circle class="ink" cx="16" cy="16" r="14" fill="none" stroke-width="2" style="fill:none" />
+  <path d="M16 4.5 19.5 16h-7z" fill="#d18c0b" />
+  <path class="ink" d="M16 27.5 12.5 16h7z" stroke="none" />
+</svg>

@@ -1,0 +1,202 @@
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.rail {
+  position: sticky;
+  top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.progressText {
+  display: none;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.route {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The route line joins the waypoints. */
+.route::before {
+  content: '';
+  position: absolute;
+  left: 0.875rem;
+  top: 1rem;
+  bottom: 1rem;
+  width: 2px;
+  background: var(--rule);
+}
+
+.stop {
+  position: relative;
+}
+
+.stopButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.stopButton:hover .stopLabel {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop[data-state='done'] .marker {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stop[data-state='current'] .marker {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.stop[data-state='current'] .stopLabel {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.soFar {
+  padding: var(--space-4);
+  border-top: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+.soFarLabel {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.soFarValue {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: var(--space-1) 0;
+}
+
+.soFarNote {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.stepHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepTitle {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+}
+
+.stepTitle:focus {
+  outline: none;
+}
+
+.stepIntro {
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+}
+
+.stepNav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 52rem) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .rail {
+    position: static;
+  }
+
+  .progressText {
+    display: block;
+  }
+
+  .route {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .route::before {
+    left: 1rem;
+    right: 1rem;
+    top: 50%;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .stop {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .stopButton {
+    justify-content: center;
+    width: auto;
+  }
+
+  .stopLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .soFar {
+    display: none;
+  }
+}
