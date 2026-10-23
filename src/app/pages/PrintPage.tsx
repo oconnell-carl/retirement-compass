@@ -106,7 +106,8 @@ export function PrintPage() {
           {plan.pensions.map((p) => (
             <div key={p.id}>
               <dt>
-                {p.name} ({PENSION_TYPE_LABELS[p.type]})
+                {p.name}
+                {p.name !== PENSION_TYPE_LABELS[p.type] ? ` (${PENSION_TYPE_LABELS[p.type]})` : ''}
               </dt>
               <dd>{pensionSummary(p)}</dd>
             </div>

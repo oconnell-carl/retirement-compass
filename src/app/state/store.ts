@@ -42,6 +42,14 @@ interface AppState {
 
 export const currentYear = () => new Date().getFullYear()
 
+/**
+ * A plan always projects from the current year. Ages follow from birth years; pot values stay
+ * as last entered, so the plan page asks for fresh figures once they are six months old.
+ */
+export function rollForward(plan: Plan, year = currentYear()): Plan {
+  return plan.startYear >= year ? plan : { ...plan, startYear: year }
+}
+
 function freshScenario(plan: Plan = emptyPlan(currentYear()), name = 'My plan'): Scenario {
   return { id: newId('scenario'), name, plan, updatedAt: Date.now() }
 }
@@ -88,7 +96,10 @@ export const useAppStore = create<AppState>()(
 
       saveAsScenario: (name, plan) => {
         const source = plan ?? get().scenarios.find((s) => s.id === get().activeId)?.plan
-        const scenario = freshScenario(structuredClone(source ?? emptyPlan(currentYear())), name)
+        const scenario = freshScenario(
+          rollForward(structuredClone(source ?? emptyPlan(currentYear()))),
+          name,
+        )
         set((state) => ({ scenarios: [...state.scenarios, scenario], activeId: scenario.id }))
         return scenario.id
       },
@@ -127,7 +138,8 @@ export const useAppStore = create<AppState>()(
         const saved = (persisted ?? {}) as Partial<AppState>
         const scenarios = (saved.scenarios ?? [])
           .map((s) => {
-            const plan = parsePlan(s?.plan)
+            const parsed = parsePlan(s?.plan)
+            const plan = parsed ? rollForward(parsed) : null
             return plan && typeof s.id === 'string'
               ? {
                   id: s.id,

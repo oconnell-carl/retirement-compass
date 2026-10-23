@@ -204,9 +204,9 @@ export function RouteMap({
   } Use the left and right arrow keys to read each year.`
 
   return (
-    <figure className={[styles.figure, pending ? styles.pending : ''].join(' ')} ref={ref}>
+    <figure className={styles.figure} ref={ref} data-pending={pending || undefined}>
       <svg
-        className={styles.svg}
+        className={[styles.svg, pending ? styles.pending : ''].join(' ')}
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
@@ -424,6 +424,7 @@ export function RouteMap({
             variant="quiet"
             size="sm"
             className={styles.tableToggle}
+            data-print-hide
             onClick={() => setShowTable((v) => !v)}
             aria-expanded={showTable}
           >

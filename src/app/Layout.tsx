@@ -112,7 +112,7 @@ export function Layout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand}>
+        <Link href="/" className={styles.brand} aria-label="Retirement Compass home">
           <Logo />
           <span className={styles.wordmark}>Retirement Compass</span>
         </Link>

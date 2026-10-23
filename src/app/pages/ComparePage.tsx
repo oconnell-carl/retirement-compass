@@ -36,9 +36,21 @@ export function ComparePage() {
   const r2 = useScenarioResult(picked[2])
   const results = [r0, r1, r2].filter((r): r is NonNullable<typeof r0> => r !== null)
 
+  // Each scenario keeps the colour of its place in the saved list; clashes take a free slot.
+  const colorOf = new Map<string, string>()
+  for (const r of results) {
+    const preferred = SCENARIO_COLORS[scenarios.indexOf(r.scenario) % SCENARIO_COLORS.length]!
+    const taken = new Set(colorOf.values())
+    colorOf.set(
+      r.scenario.id,
+      taken.has(preferred) ? SCENARIO_COLORS.find((c) => !taken.has(c))! : preferred,
+    )
+  }
+
   const series = results.map((r) => ({
     id: r.scenario.id,
     name: r.scenario.name,
+    color: colorOf.get(r.scenario.id)!,
     startYear: r.scenario.plan.startYear,
     values: r.analysis.simulation?.bands.map((b) => b.p50) ?? r.analysis.projection.wealthReal,
   }))
@@ -121,9 +133,12 @@ export function ComparePage() {
                   <th scope="col">
                     <span className="visually-hidden">Measure</span>
                   </th>
-                  {results.map((r, i) => (
+                  {results.map((r) => (
                     <th key={r.scenario.id} scope="col">
-                      <span className={styles.key} style={{ background: SCENARIO_COLORS[i % 3] }} />
+                      <span
+                        className={styles.key}
+                        style={{ background: colorOf.get(r.scenario.id) }}
+                      />
                       {r.scenario.name}
                     </th>
                   ))}

@@ -3,12 +3,13 @@ import { scaleLinear } from 'd3-scale'
 import { curveMonotoneX, line } from 'd3-shape'
 import { euro, euroCompact } from '@/app/lib/format'
 import styles from './charts.module.css'
-import { SCENARIO_COLORS } from './series'
 import { useElementWidth } from './useElementWidth'
 
 export interface CompareSeries {
   id: string
   name: string
+  /** Fixed per scenario, so toggling others never repaints it. */
+  color: string
   startYear: number
   values: number[]
 }
@@ -56,7 +57,7 @@ export function CompareChart({
 
   // End labels, nudged apart only when they would overlap.
   const ends = series
-    .map((s, i) => ({ s, i, y: y(s.values.at(-1) ?? 0), x: x(s.startYear + s.values.length - 1) }))
+    .map((s) => ({ s, y: y(s.values.at(-1) ?? 0), x: x(s.startYear + s.values.length - 1) }))
     .toSorted((a, b) => a.y - b.y)
   for (let k = 1; k < ends.length; k++) {
     if (ends[k]!.y - ends[k - 1]!.y < 14) ends[k]!.y = ends[k - 1]!.y + 14
@@ -67,9 +68,9 @@ export function CompareChart({
   return (
     <figure className={styles.figure} ref={ref}>
       <ul className={styles.legend}>
-        {series.map((s, i) => (
+        {series.map((s) => (
           <li key={s.id} className={styles.legendItem}>
-            <span className={styles.lineSwatch} style={{ background: SCENARIO_COLORS[i % 3] }} />
+            <span className={styles.lineSwatch} style={{ background: s.color }} />
             {s.name}
           </li>
         ))}
@@ -115,11 +116,11 @@ export function CompareChart({
         <text className={styles.axisTitle} x={width - margin.right} y={height - 1} textAnchor="end">
           {ageLabel}
         </text>
-        {series.map((s, i) => (
+        {series.map((s) => (
           <path
             key={s.id}
             fill="none"
-            stroke={SCENARIO_COLORS[i % 3]}
+            stroke={s.color}
             strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -131,18 +132,11 @@ export function CompareChart({
             }
           />
         ))}
-        {ends.map(({ s, i, y: ly, x: lx }) => (
+        {ends.map(({ s, y: ly, x: lx }) => (
           <g key={s.id}>
-            <line
-              x1={lx + 6}
-              x2={lx + 16}
-              y1={ly}
-              y2={ly}
-              stroke={SCENARIO_COLORS[i % 3]}
-              strokeWidth={2}
-            />
+            <line x1={lx + 6} x2={lx + 16} y1={ly} y2={ly} stroke={s.color} strokeWidth={2} />
             <text className={styles.waypointLabel} x={lx + 20} y={ly} dy="0.32em">
-              {s.name.length > 11 ? `${s.name.slice(0, 10)}…` : s.name}
+              {euroCompact(s.values.at(-1) ?? 0)}
             </text>
           </g>
         ))}
@@ -155,7 +149,7 @@ export function CompareChart({
               y1={margin.top}
               y2={height - margin.bottom}
             />
-            {series.map((s, i) => {
+            {series.map((s) => {
               const v = valueAt(s, hoverYear)
               return v === undefined ? null : (
                 <circle
@@ -164,7 +158,7 @@ export function CompareChart({
                   cx={hx}
                   cy={y(v)}
                   r={4.5}
-                  fill={SCENARIO_COLORS[i % 3]}
+                  fill={s.color}
                 />
               )
             })}
@@ -182,11 +176,11 @@ export function CompareChart({
           <div className={styles.tooltipTitle}>
             {hoverYear}, age {hoverYear - birthYear}
           </div>
-          {series.map((s, i) => {
+          {series.map((s) => {
             const v = valueAt(s, hoverYear)
             return v === undefined ? null : (
               <div key={s.id} className={styles.tooltipRow}>
-                <span className={styles.key} style={{ background: SCENARIO_COLORS[i % 3] }} />
+                <span className={styles.key} style={{ background: s.color }} />
                 <span className={styles.tooltipValue}>{euro(v)}</span>
                 <span className={styles.tooltipLabel}>{s.name}</span>
               </div>

@@ -62,7 +62,7 @@
     max-width: none;
   }
 
-  .page :global(button[aria-expanded]) {
+  .page :global([data-print-hide]) {
     display: none;
   }
 }

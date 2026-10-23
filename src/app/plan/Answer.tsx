@@ -76,7 +76,9 @@ export function Answer({
             <dd className={styles.statValue}>{percent(Math.min(facts.guaranteed.share, 9.99))}</dd>
             <dd className={styles.statNote}>
               State Pension
-              {plan.pensions.some((p) => p.type === 'definedBenefit') ? ' and DB pensions' : ''}{' '}
+              {plan.pensions.some((p) => p.type === 'definedBenefit')
+                ? ' and DB pensions'
+                : ''}{' '}
               from {facts.guaranteed.year}, after tax
             </dd>
           </div>

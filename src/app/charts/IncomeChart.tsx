@@ -251,6 +251,7 @@ export function IncomeChart({
         variant="quiet"
         size="sm"
         className={styles.tableToggle}
+        data-print-hide
         onClick={() => setShowTable((v) => !v)}
         aria-expanded={showTable}
       >

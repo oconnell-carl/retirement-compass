@@ -4,6 +4,7 @@ import { usePlanAnalysis } from '@/app/analysis/usePlanAnalysis'
 import { IncomeChart } from '@/app/charts/IncomeChart'
 import { RouteMap } from '@/app/charts/RouteMap'
 import { Button } from '@/app/components/Button'
+import { Notice } from '@/app/components/Controls'
 import { INVESTMENT_LABELS } from '@/app/lib/labels'
 import { percent } from '@/app/lib/format'
 import { applyWhatIf, hasChanges, NO_CHANGES, type WhatIf } from '@/app/lib/whatIf'
@@ -16,6 +17,11 @@ import { ScenarioBar } from './ScenarioBar'
 import { YearTable } from './YearTable'
 import styles from './plan.module.css'
 
+const STALE_AFTER_MS = 182 * 24 * 60 * 60 * 1000
+
+const formatDate = (ms: number) =>
+  new Date(ms).toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })
+
 export function PlanPage() {
   const scenario = useActiveScenario()
   const wizardDone = useAppStore((s) => s.wizardDone)
@@ -24,8 +30,10 @@ export function PlanPage() {
   const [whatIf, setWhatIf] = useState<WhatIf>(NO_CHANGES)
   const [editing, setEditing] = useState(false)
   const [section, setSection] = useState('you')
+  const [openedAt] = useState(() => Date.now())
 
   const plan = scenario.plan
+  const stale = openedAt - scenario.updatedAt > STALE_AFTER_MS
   const exploring = hasChanges(whatIf)
   const shown = useMemo(() => applyWhatIf(plan, whatIf), [plan, whatIf])
   const analysis = usePlanAnalysis(shown)
@@ -44,6 +52,18 @@ export function PlanPage() {
   return (
     <div className={styles.page}>
       <ScenarioBar onEdit={() => openEditor('you')} />
+
+      {stale ? (
+        <Notice tone="warning">
+          <p>
+            This plan was last changed on {formatDate(scenario.updatedAt)}. Pension and savings
+            values will have moved since then, so update them from your latest statements.
+          </p>
+          <Button size="sm" onClick={() => openEditor('pensions')}>
+            Update pension values
+          </Button>
+        </Notice>
+      ) : null}
 
       <Answer plan={shown} projection={analysis.projection} simulation={analysis.simulation} />
 
