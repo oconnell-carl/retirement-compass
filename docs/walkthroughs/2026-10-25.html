@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>retirement-compass · walkthrough</title>
+<style>
+  :root{
+    --ink: var(--foreground, #18181b);
+    --muted: var(--muted-foreground, #6b7280);
+    --line: var(--border, rgba(128,128,128,.28));
+    --bg: var(--background, #ffffff);
+    /* Opaque, so the map's edge lines pass behind the boxes instead of through the text. */
+    --surface: color-mix(in oklab, var(--ink) 4%, var(--bg));
+    --surface2: color-mix(in oklab, var(--ink) 9%, var(--bg));
+    --green:#0f8a5f; --amber:#c2760a; --red:#c0392b;
+    --blue:#3b82f6; --violet:#7c3aed; --teal:#0d9488;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;background:transparent}
+  body{
+    color:var(--ink);
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;padding:2px 0 10px;display:grid;gap:26px}
+  a{color:inherit;text-underline-offset:2px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.92em;background:var(--surface2);padding:1px 4px;border-radius:4px;
+    overflow-wrap:anywhere;
+  }
+
+  /* header */
+  .hero{display:grid;gap:6px}
+  .eyebrow{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0}
+  h1{font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:650}
+  .lede{font-size:14.5px;color:var(--muted);margin:0;max-width:64ch}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .meta-chip{
+    font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:2px 8px;background:var(--surface);
+  }
+  .toc{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .toc a{
+    font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:2px 8px;text-decoration:none;background:var(--surface);
+  }
+  .toc a:hover{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 30%,var(--line))}
+
+  /* generic section */
+  section{display:grid;gap:10px;scroll-margin-top:16px}
+  .section-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+  .section-head h2{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;margin:0;color:var(--muted);font-weight:650}
+  .hint{font-size:11px;color:var(--muted);margin-left:auto;text-align:right}
+  @media(max-width:520px){.hint{margin-left:0;text-align:left}}
+
+  /* summary */
+  .summary{display:grid;gap:12px}
+  .what{margin:0;font-size:14px;line-height:1.55;max-width:72ch}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:700px){.summary-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:430px){.summary-grid{grid-template-columns:1fr}}
+  .summary-cell{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--surface)}
+  .k{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;font-weight:650}
+  .summary-cell p{margin:0;font-size:12px;line-height:1.4}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    font-size:10.5px;line-height:1.3;border:1px solid var(--line);border-radius:999px;
+    padding:2px 7px;color:var(--muted);background:var(--surface);white-space:nowrap;
+  }
+  .chip.high{color:var(--red);border-color:color-mix(in oklab,var(--red) 38%,var(--line))}
+  .chip.medium{color:var(--amber);border-color:color-mix(in oklab,var(--amber) 38%,var(--line))}
+  .chip.low{color:var(--green);border-color:color-mix(in oklab,var(--green) 38%,var(--line))}
+  .chip.ok{color:var(--green);border-color:color-mix(in oklab,var(--green) 38%,var(--line))}
+  .chip.gap{color:var(--red);border-color:color-mix(in oklab,var(--red) 38%,var(--line))}
+
+  /* system map */
+  .map{
+    position:relative;display:grid;grid-template-columns:repeat(var(--layers, 4),minmax(0,1fr));
+    gap:32px 44px;padding:4px 0 2px;
+  }
+  @media(max-width:700px){.map{grid-template-columns:1fr;gap:9px}}
+  .edges{
+    position:absolute;inset:0;width:100%;height:100%;z-index:1;
+    color:var(--muted);opacity:.78;pointer-events:none;overflow:visible;
+  }
+  @media(max-width:700px){.edges{display:none}}
+  .edge{fill:none;stroke:currentColor;stroke-width:1.4}
+  .layer{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .layer-title{
+    font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    font-weight:650;padding:0 2px 2px;border-bottom:1px dashed var(--line);
+  }
+  .node{
+    border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:var(--surface);
+    display:grid;gap:3px;
+  }
+  .node-top{display:flex;align-items:center;gap:6px}
+  .node-label{font-size:12.3px;font-weight:620;line-height:1.25}
+  .risk-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;margin-left:auto}
+  .risk-dot.high{background:var(--red)}
+  .risk-dot.medium{background:var(--amber)}
+  .risk-dot.low{background:var(--green)}
+  .node p{margin:0;font-size:11px;line-height:1.35;color:var(--muted)}
+  .node code{font-size:9.8px;background:transparent;padding:0;color:var(--muted);opacity:.9}
+  .edge-list{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:5px 12px}
+  .edge-list li{font-size:10.8px;color:var(--muted)}
+  .edge-list b{color:var(--ink);font-weight:600}
+  .edge-list span{opacity:.8}
+
+  /* changes */
+  .timeline{display:grid;gap:8px}
+  .change{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface);display:grid;gap:3px}
+  .change-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .change-top h3{font-size:13px;margin:0;font-weight:620}
+  .change-date{font-size:10.5px;color:var(--muted);margin-left:auto}
+  .change p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+  .change .detail{font-size:11.5px}
+  .change .files{font-size:10.5px;color:var(--muted)}
+
+  /* risk heatmap */
+  .heat-wrap{overflow-x:auto}
+  .heat{border-collapse:separate;border-spacing:5px;width:100%;table-layout:fixed;min-width:520px}
+  .heat th{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650;padding:2px 4px;text-align:center}
+  .heat th.row{text-align:right;white-space:nowrap;width:96px}
+  .heat td{
+    vertical-align:top;padding:7px;border-radius:8px;height:64px;
+    border:1px solid var(--line);background:var(--surface);
+  }
+  .heat td.sev-critical{background:color-mix(in oklab,var(--red) 13%,var(--bg));border-color:color-mix(in oklab,var(--red) 35%,var(--line))}
+  .heat td.sev-high{background:color-mix(in oklab,var(--amber) 14%,var(--bg));border-color:color-mix(in oklab,var(--amber) 35%,var(--line))}
+  .heat td.sev-medium{background:color-mix(in oklab,var(--amber) 7%,var(--bg))}
+  .heat td.sev-low{background:color-mix(in oklab,var(--green) 7%,var(--bg))}
+  .heat-chip{
+    display:inline-block;font-size:10.2px;line-height:1.3;padding:2px 6px;margin:1px 2px 2px 0;
+    border-radius:5px;background:var(--surface2);color:var(--ink);
+  }
+  .heat-empty{color:var(--muted);opacity:.45;font-size:11px}
+  .heat-legend{font-size:10.5px;color:var(--muted);margin:2px 0 0}
+  @media(max-width:520px){
+    .heat{min-width:0;border-spacing:3px}
+    .heat th{font-size:8px;letter-spacing:0;padding:1px 0}
+    .heat th.row{width:58px;font-size:8px;line-height:1.2;white-space:normal;padding:1px 2px}
+    .heat td{height:auto;min-height:52px;padding:3px}
+    .heat-chip{font-size:8.6px;line-height:1.25;padding:1px 3px;margin:0 1px 1px 0}
+    .heat-legend{font-size:9.5px}
+  }
+  .risk-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:620px){.risk-cards{grid-template-columns:1fr}}
+  .risk-card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface);display:grid;gap:4px}
+  .risk-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .risk-head h3{font-size:12.8px;margin:0;font-weight:620}
+  .risk-head .chip{margin-left:0}
+  .risk-card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.42}
+  .risk-meta{font-size:10.8px;color:var(--muted);line-height:1.45}
+  .risk-action{font-size:11px;color:var(--ink);line-height:1.4}
+
+  /* tests */
+  .test-summary{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .behaviours{display:grid;gap:6px}
+  .behaviour{
+    display:grid;grid-template-columns:76px 1fr;gap:9px;align-items:start;
+    border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);
+  }
+  @media(max-width:430px){.behaviour{grid-template-columns:1fr;gap:3px}}
+  .behaviour b{font-size:12px;font-weight:600;line-height:1.35}
+  .behaviour .meta{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .status{
+    font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:750;
+    border-radius:999px;padding:2px 6px;text-align:center;white-space:nowrap;
+  }
+  .status.ok{color:var(--green);border:1px solid color-mix(in oklab,var(--green) 38%,var(--line));background:color-mix(in oklab,var(--green) 7%,var(--bg))}
+  .status.gap{color:var(--red);border:1px solid color-mix(in oklab,var(--red) 38%,var(--line));background:color-mix(in oklab,var(--red) 7%,var(--bg))}
+  .callout{border:1px dashed var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .callout b{color:var(--ink)}
+  .callout ul{margin:5px 0 0;padding-left:18px}
+  .callout li{margin:1px 0}
+
+  /* quiz */
+  .quiz{display:grid;gap:8px}
+  .q{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface)}
+  .q-head{display:flex;gap:8px;align-items:flex-start}
+  .q-num{
+    font-size:9.5px;font-weight:750;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .q p{margin:0;font-size:12.8px;line-height:1.4;font-weight:550}
+  .reveal{
+    margin-top:7px;font:inherit;font-size:10.8px;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:3px 8px;cursor:pointer;
+  }
+  .reveal:hover{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 30%,var(--line))}
+  .answer{margin-top:7px;border-top:1px solid var(--line);padding-top:7px}
+  .answer p{margin:0;font-size:12px;line-height:1.45}
+  .answer .why{font-size:10.8px;color:var(--muted);margin-top:3px}
+
+  /* drift */
+  .drift{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media(max-width:700px){.drift{grid-template-columns:1fr 1fr}}
+  @media(max-width:430px){.drift{grid-template-columns:1fr}}
+  .drift-col{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--surface)}
+  .drift-col h3{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 5px;font-weight:650}
+  .drift-col .none{font-size:11px;color:var(--muted);opacity:.65}
+
+  /* watch */
+  .watch{list-style:none;margin:0;padding:0;display:grid;gap:7px;counter-reset:watch}
+  .watch li{
+    counter-increment:watch;position:relative;border:1px solid var(--line);border-radius:9px;
+    padding:9px 10px 9px 34px;background:var(--surface);
+  }
+  .watch li::before{
+    content:counter(watch);position:absolute;left:10px;top:9px;
+    font-size:10px;font-weight:750;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+  }
+  .watch h3{font-size:12.5px;margin:0 0 2px;font-weight:620}
+  .watch p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.42}
+  .watch .action{color:var(--ink);font-size:11px;margin-top:3px}
+
+  /* glossary */
+  .glossary{display:grid;grid-template-columns:180px 1fr;gap:0;margin:0;border-top:1px solid var(--line)}
+  @media(max-width:520px){.glossary{grid-template-columns:1fr}}
+  .glossary dt{font-size:11.5px;font-weight:620;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+  .glossary dd{font-size:11.5px;color:var(--muted);margin:0;padding:6px 0;border-bottom:1px solid var(--line);line-height:1.4}
+
+  .empty{font-size:11.5px;color:var(--muted);opacity:.7;margin:0}
+
+  footer{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px}
+  footer p{margin:0;font-size:10.8px;color:var(--muted);line-height:1.5}
+
+  @media print{
+    .reveal{display:none}
+    .answer[hidden]{display:block!important}
+    section{break-inside:avoid}
+    .map{grid-template-columns:repeat(var(--layers,4),minmax(0,1fr))}
+    .edges{display:block}
+    body{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Codebase walkthrough</p>
+    <h1 id="repo">retirement-compass · walkthrough</h1>
+    <p class="lede" id="one-liner"></p>
+    <div class="meta" id="meta"></div>
+    <nav class="toc" aria-label="Walkthrough sections">
+      <a href="#map-section">System map</a>
+      <a href="#changes-section">Changes</a>
+      <a href="#risk-section">Risk</a>
+      <a href="#tests-section">Tests</a>
+      <a href="#quiz-section">Questions</a>
+      <a href="#drift-section">Drift</a>
+      <a href="#watch-section">Watch</a>
+      <a href="#glossary-section">Glossary</a>
+    </nav>
+  </header>
+
+  <section class="summary" id="summary">
+    <p class="what" id="what"></p>
+    <div class="summary-grid">
+      <div class="summary-cell"><span class="k">Who it is for</span><p id="who"></p></div>
+      <div class="summary-cell"><span class="k">Stack</span><div class="chips" id="stack"></div></div>
+      <div class="summary-cell"><span class="k">Runs on</span><p id="deploy"></p></div>
+      <div class="summary-cell"><span class="k">Size</span><p id="size"></p></div>
+    </div>
+  </section>
+
+  <section id="map-section">
+    <div class="section-head">
+      <h2>The system in one picture</h2>
+      <span class="hint">Boxes are responsibilities, not files. Arrows show flows between neighbouring layers; the list below is complete.</span>
+    </div>
+    <div class="map" id="map">
+      <svg class="edges" id="edges" aria-hidden="true">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+    <ul class="edge-list" id="edge-list"></ul>
+  </section>
+
+  <section id="changes-section">
+    <div class="section-head">
+      <h2>What changed since last time</h2>
+      <span class="hint">Grouped by outcome, not by file.</span>
+    </div>
+    <div class="timeline" id="changes"></div>
+  </section>
+
+  <section id="risk-section">
+    <div class="section-head">
+      <h2>Where the risk lives</h2>
+      <span class="hint">Consequence on the rows, test coverage on the columns.</span>
+    </div>
+    <div class="heat-wrap"><table class="heat" id="heat"></table></div>
+    <p class="heat-legend">Red is high consequence with weak coverage. Amber is high consequence or weak coverage. Green is low consequence with strong coverage. Position is a judgement, not a measurement.</p>
+    <div class="risk-cards" id="risk-cards"></div>
+  </section>
+
+  <section id="tests-section">
+    <div class="section-head">
+      <h2>What the tests actually prove</h2>
+      <span class="hint">Behaviours, not line percentages.</span>
+    </div>
+    <p class="test-summary" id="test-summary"></p>
+    <div class="behaviours" id="behaviours"></div>
+    <div class="callout" id="gaps"></div>
+  </section>
+
+  <section id="quiz-section">
+    <div class="section-head">
+      <h2>Three questions for you</h2>
+      <span class="hint">Answer before you reveal. If you cannot, the walkthrough failed.</span>
+    </div>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="drift-section">
+    <div class="section-head">
+      <h2>Architectural drift</h2>
+      <span class="hint">What appeared or disappeared since the previous walkthrough.</span>
+    </div>
+    <div class="drift" id="drift"></div>
+  </section>
+
+  <section id="watch-section">
+    <div class="section-head">
+      <h2>What I would watch next</h2>
+      <span class="hint">Three risks and one action each.</span>
+    </div>
+    <ol class="watch" id="watch"></ol>
+  </section>
+
+  <section id="glossary-section">
+    <div class="section-head">
+      <h2>Glossary</h2>
+      <span class="hint">Terms that would otherwise slow you down.</span>
+    </div>
+    <dl class="glossary" id="glossary"></dl>
+  </section>
+
+  <footer>
+    <p id="method"></p>
+    <p>This is a map, not a substitute for the code. It is generated by an agent from the repository at the commit above and can be wrong. Every claim cites a path; verify anything surprising. Coverage marked as a mapping is inferred from test files, not measured.</p>
+  </footer>
+</div>
+
+<script id="walkthrough-data" type="application/json">{"meta":{"repo":"retirement-compass","root":"/Users/carl/projects/oconnell-carl/retirement-compass","date":"2026-10-25","scope":"full","since":null,"commit":"02de98d","branch":"main","previous":null,"generated_by":"Claude Code · codebase-walkthrough"},"summary":{"one_liner":"An Irish retirement planner that runs entirely in the browser.","what_it_does":"Projects pensions, State Pension, tax, savings and spending year by year, tests the plan against a thousand market paths, and says in a sentence whether the money lasts and what would change that.","who_for":"People in Ireland planning retirement, singly or as a couple.","stack":["React 19","TypeScript","Vite","Zustand","zod","d3-scale","Vitest","Playwright","axe"],"deploy":"Static build. No backend, no account, no tracking. Plans live in local storage and share links carry the plan in the URL fragment.","size":"83 source files · 5 test suites · no coverage summary"},"system":{"layers":[{"id":"client","label":"Runs in the browser"},{"id":"domain","label":"Domain logic"},{"id":"data","label":"Data and storage"},{"id":"external","label":"Outside the app"}],"nodes":[{"id":"ui","layer":"client","label":"React UI","detail":"Wizard, plan dashboard, comparisons, print view and charts","risk":"low","path":"src/app"},{"id":"engine","layer":"domain","label":"Projection engine","detail":"Pure project(plan, jurisdiction): year rows, warnings, milestones","risk":"high","path":"src/engine"},{"id":"rules","layer":"domain","label":"Irish rules","detail":"Tax, USC, PRSI, State Pension, pensions, SFT and life tables","risk":"high","path":"src/jurisdictions/ie"},{"id":"worker","layer":"domain","label":"Analysis worker","detail":"Monte Carlo and the solvers, off the main thread","risk":"medium","path":"src/app/analysis"},{"id":"schema","layer":"data","label":"Plan schema","detail":"zod validation and share-link encode and decode","risk":"medium","path":"src/app/lib/schema.ts"},{"id":"storage","layer":"data","label":"Saved plans","detail":"localStorage scenarios, persistence and merge on load","risk":"medium","path":"src/app/state/store.ts"},{"id":"none","layer":"external","label":"No backend","detail":"No server, account, analytics or third-party calls","risk":"low","path":null}],"edges":[{"from":"ui","to":"engine","label":"plan inputs"},{"from":"engine","to":"rules","label":"reads figures"},{"from":"ui","to":"worker","label":"analysis requests"},{"from":"worker","to":"engine","label":"runs simulation"},{"from":"ui","to":"storage","label":"save and load"},{"from":"storage","to":"schema","label":"validate persisted plans"},{"from":"ui","to":"schema","label":"parse share links"}]},"changes":[{"title":"Production polish","outcome":"Tests, accessibility, docs and CI","detail":"Added Vitest and Playwright, axe audits in light and dark, a CI workflow, a rules-update guide, and a CLAUDE.md with architecture rules. Removed the old single-file prototype.","date":"2026-10-23","files":25,"risk":"low","url":null},{"title":"The web app","outcome":"A wizard, plan dashboard, comparisons, charts and saved scenarios","detail":"Built the React surface, the zustand store, the analysis worker and the chart set. The product became usable end to end.","date":"2026-10-23","files":60,"risk":"medium","url":null},{"title":"Rebuilt foundation","outcome":"A typed engine and Irish rules behind a Jurisdiction interface","detail":"Separated projection from country rules. The engine became a pure function and the Irish figures moved into one data snapshot per tax year.","date":"2026-10-23","files":20,"risk":"high","url":null}],"risks":[{"module":"src/jurisdictions/ie/rules.ts","label":"Irish tax and pension figures","consequence":"high","coverage":"high","why":"A wrong band, rate or threshold changes every projection and can be worse than a crash. The code is the product's claim to correctness.","test":"src/jurisdictions/ie/ie.test.ts","action":"Every change needs a published worked example cited next to the figure. Treat rules changes as high risk regardless of diff size."},{"module":"src/engine/projection.ts","label":"Projection engine","consequence":"high","coverage":"high","why":"One wrong branch changes every year row, warning and milestone. It is pure, which makes it testable, but it is also 999 lines and the centre of the product.","test":"src/engine/engine.test.ts","action":"Keep UI code out. Add a regression test for every reported calculation bug."},{"module":"src/app/state/store.ts","label":"Saved-plan migration","consequence":"high","coverage":"low","why":"Plans live in local storage. A schema change without a migration can reject or corrupt a plan a user saved months ago, and there is no migration test yet.","test":"src/app/lib/lib.test.ts","action":"Before the first schemaVersion bump, add a test that loads a v1 plan and asserts the migrated result."},{"module":"src/app/lib/schema.ts","label":"Share-link parsing","consequence":"medium","coverage":"medium","why":"Share links carry the whole plan in the URL fragment. Malformed or hostile input must be rejected cleanly, not crash the app.","test":"src/app/lib/lib.test.ts","action":"Keep the round-trip and invalid-fragment tests. Add a size limit and a fuzz case."},{"module":"src/app/analysis","label":"Monte Carlo and solvers","consequence":"medium","coverage":"medium","why":"The worker is off the main thread, so wiring bugs show up as a stuck spinner rather than a wrong number. The simulation is seeded and repeatable.","test":"src/engine/engine.test.ts","action":"Test the worker boundary once end to end, not just the pure functions."},{"module":"src/app","label":"UI, charts and accessibility","consequence":"low","coverage":"high","why":"A visual bug is annoying, not financially harmful. The e2e suite covers the main flows and axe audits four pages in light and dark.","test":"e2e/app.spec.ts","action":"Add a visual regression check for the charts before the next redesign."},{"module":"src/app/pages/HowItWorksPage.tsx","label":"Rules copy and sources","consequence":"medium","coverage":"low","why":"The page names the Budget year and the rules. Stale copy is a trust failure even when the calculation is right.","test":"e2e/app.spec.ts","action":"Keep the copy checklist in docs/updating-rules.md and run it with every Budget change."}],"tests":{"summary":"Five unit suites, one Playwright suite, and axe audits on four pages in light and dark. Coverage is inferred from test names and files; there is no coverage summary or mutation run.","behaviours":[{"behaviour":"A new user can complete the wizard and see an answer","covered":true,"kind":"e2e","tests":["e2e/app.spec.ts"]},{"behaviour":"The example plan can be explored, changed and undone","covered":true,"kind":"e2e","tests":["e2e/app.spec.ts"]},{"behaviour":"Plans survive a reload","covered":true,"kind":"e2e","tests":["e2e/app.spec.ts"]},{"behaviour":"Home, wizard, plan and how-it-works have no serious accessibility violations in light or dark","covered":true,"kind":"a11y","tests":["e2e/app.spec.ts","@axe-core/playwright"]},{"behaviour":"Income tax and USC match a Dept of Finance Budget 2027 worked example","covered":true,"kind":"unit","tests":["src/jurisdictions/ie/ie.test.ts"]},{"behaviour":"State Pension pro-rates by contributions like the DSP example","covered":true,"kind":"unit","tests":["src/jurisdictions/ie/ie.test.ts"]},{"behaviour":"PRSI uses the blended 2027 rate and Class S rules","covered":true,"kind":"unit","tests":["src/jurisdictions/ie/ie.test.ts"]},{"behaviour":"ARF drawdown fills the 20% band before touching savings","covered":true,"kind":"unit","tests":["src/engine/engine.test.ts"]},{"behaviour":"Monte Carlo is repeatable for a seed and matches the steady projection with no volatility","covered":true,"kind":"unit","tests":["src/engine/engine.test.ts"]},{"behaviour":"Share links round-trip a plan through the URL fragment","covered":true,"kind":"unit","tests":["src/app/lib/lib.test.ts"]},{"behaviour":"A plan saved under an older schemaVersion still loads after a schema change","covered":false,"kind":"migration","tests":[]},{"behaviour":"A plan with thousands of rows exports or prints in reasonable time","covered":false,"kind":"performance","tests":[]},{"behaviour":"Charts render identically after a visual change","covered":false,"kind":"visual","tests":[]}],"gaps":["No migration test for a schemaVersion bump, the highest-consequence data risk.","No performance test for very large plans.","No visual regression test for the charts.","CI runs Chromium only; Safari and Firefox are untested.","No mutation or coverage gate, so test strength is inferred rather than measured."]},"questions":[{"q":"Which module owns the Irish tax figures, and which test pins them to a published worked example?","a":"src/jurisdictions/ie/rules.ts holds the yearly snapshots, with tax logic in src/jurisdictions/ie/tax.ts. src/jurisdictions/ie/ie.test.ts matches Dept of Finance Budget 2027 worked example 10 and a Revenue joint-exemption example.","why":"If you cannot name the owner and the pinning test, you cannot judge a rules change."},{"q":"If the saved-plan schema changes, what happens to a plan saved last month, and what handles it?","a":"src/app/lib/schema.ts validates schemaVersion 1 with zod, and src/app/state/store.ts merges persisted state on load. There is no migration test or migration code for a version bump yet, so this is a named gap.","why":"This is the highest-consequence data risk in a browser-only app: a user's saved plan is the product."},{"q":"What leaves the browser, and what stays on the device?","a":"Nothing leaves. There is no backend, account, analytics or third-party call. Plans are in localStorage, and share links encode the plan in the URL fragment, which is not sent to a server.","why":"This is a privacy and security strength. It should be a deliberate constraint, not an accident."}],"drift":{"new_dependencies":[],"new_routes":[],"new_tables":[],"new_services":[],"removed":[]},"watch":[{"title":"Rules changes are the highest-consequence work","detail":"The engine is well tested, but a wrong figure is a product failure, not a crash. The rules snapshots change every Budget.","action":"Keep rules changes in the high-risk tier and require a cited worked example for every changed figure."},{"title":"Saved-plan migration is untested","detail":"A schemaVersion bump without a migration test could reject or corrupt plans users already saved.","action":"Add a v1-to-v2 fixture test before the first schema change, not after it."},{"title":"Test strength is inferred, not measured","detail":"The suite is behaviour-rich, but there is no coverage or mutation gate, CI runs Chromium only, and charts have no visual check.","action":"Add coverage reporting and a nightly full-browser run; add mutation testing on changed files when the factory starts."}],"glossary":[{"term":"ARF","definition":"Approved Retirement Fund: an Irish post-retirement investment vehicle with minimum annual withdrawals."},{"term":"SFT","definition":"Standard Fund Threshold: the lifetime pension cap above which a higher tax charge can apply."},{"term":"PRSI","definition":"Pay-Related Social Insurance: Irish social insurance contributions, with different classes and rates."},{"term":"USC","definition":"Universal Social Charge: an Irish income charge on top of income tax."},{"term":"DB / DC","definition":"Defined Benefit pays a promised pension; Defined Contribution pays whatever the fund is worth."},{"term":"State Pension (Contributory)","definition":"The Irish contributory pension, based on the PRSI contribution record."},{"term":"Deflator","definition":"Converts future nominal euros into today's money so projected totals are comparable."},{"term":"Monte Carlo","definition":"Runs many random market paths to estimate the chance a plan lasts."}]}</script>
+<script>
+(function () {
+  'use strict';
+
+  const data = JSON.parse(document.getElementById('walkthrough-data').textContent);
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  const text = (value, fallback) => (value == null || value === '' ? (fallback || '') : String(value));
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const chip = (value, cls) => `<span class="chip ${cls || ''}">${esc(value)}</span>`;
+  const riskDot = (level) => `<span class="risk-dot ${esc(level || 'low')}" title="${esc(level || 'low')} risk"></span>`;
+
+  // ------------------------------------------------------------ header
+  $('#repo').textContent = text(data.meta.repo, 'Codebase');
+  document.title = text(data.meta.repo, 'Codebase') + ' · walkthrough';
+  $('#one-liner').textContent = text(data.summary.one_liner);
+
+  const metaBits = [
+    data.meta.date && `Walkthrough ${data.meta.date}`,
+    data.meta.scope && `Scope ${data.meta.scope}`,
+    data.meta.branch && `Branch ${data.meta.branch}`,
+    data.meta.commit && `Commit ${data.meta.commit}`,
+    data.meta.since && `Since ${data.meta.since}`,
+    data.meta.previous && `Previous ${data.meta.previous}`
+  ].filter(Boolean);
+  $('#meta').innerHTML = metaBits.map((bit) => `<span class="meta-chip">${esc(bit)}</span>`).join('');
+
+  // ------------------------------------------------------------ summary
+  $('#what').textContent = text(data.summary.what_it_does);
+  $('#who').textContent = text(data.summary.who_for, 'Not recorded.');
+  $('#stack').innerHTML = list(data.summary.stack).length
+    ? list(data.summary.stack).map((item) => chip(item)).join('')
+    : '<span class="empty">Not recorded.</span>';
+  $('#deploy').textContent = text(data.summary.deploy, 'Not recorded.');
+  $('#size').textContent = text(data.summary.size, 'Not recorded.');
+  if (!data.summary.what_it_does) $('#summary').hidden = true;
+
+  // ------------------------------------------------------------ map
+  const layers = list(data.system.layers).length
+    ? list(data.system.layers)
+    : Array.from(new Set(list(data.system.nodes).map((node) => node.layer || 'app'))).map((id) => ({ id, label: id }));
+
+  const map = $('#map');
+  map.style.setProperty('--layers', String(Math.max(layers.length, 1)));
+  const edgesSvg = $('#edges');
+
+  layers.forEach((layer) => {
+    const nodes = list(data.system.nodes).filter((node) => (node.layer || layers[0].id) === layer.id);
+    if (!nodes.length) return;
+    const column = document.createElement('div');
+    column.className = 'layer';
+    column.innerHTML = `<div class="layer-title">${esc(layer.label || layer.id)}</div>` +
+      nodes.map((node) => `
+        <div class="node" data-node="${esc(node.id)}">
+          <div class="node-top">
+            <span class="node-label">${esc(node.label)}</span>
+            ${riskDot(node.risk)}
+          </div>
+          <p>${esc(node.detail || '')}</p>
+          ${node.path ? `<code>${esc(node.path)}</code>` : ''}
+        </div>`).join('');
+    map.appendChild(column);
+  });
+
+  const nodeLabels = {};
+  list(data.system.nodes).forEach((node) => { nodeLabels[node.id] = node.label || node.id; });
+  $('#edge-list').innerHTML = list(data.system.edges).map((edge) => (
+    `<li><b>${esc(nodeLabels[edge.from] || edge.from)}</b> → <b>${esc(nodeLabels[edge.to] || edge.to)}</b>${edge.label ? ` <span>${esc(edge.label)}</span>` : ''}</li>`
+  )).join('');
+
+  // Centre of a node in map coordinates.
+  function centreOf(el, box) {
+    const r = el.getBoundingClientRect();
+    return {
+      x: r.left - box.left + r.width / 2,
+      y: r.top - box.top + r.height / 2,
+      w: r.width,
+      h: r.height
+    };
+  }
+
+  // Where the line from a node's centre toward (tx, ty) crosses the node's border.
+  function borderPoint(node, tx, ty) {
+    const dx = tx - node.x;
+    const dy = ty - node.y;
+    if (!dx && !dy) return { x: node.x, y: node.y };
+    const sx = dx ? (node.w / 2) / Math.abs(dx) : Infinity;
+    const sy = dy ? (node.h / 2) / Math.abs(dy) : Infinity;
+    const s = Math.min(sx, sy);
+    return { x: node.x + dx * s, y: node.y + dy * s };
+  }
+
+  // Position of each node in the grid, used to decide which edges are worth drawing.
+  // A long edge that crosses a whole column would spend most of its length hidden
+  // behind the boxes it passes; the list below the map carries those instead.
+  const nodePos = {};
+  layers.forEach((layer, col) => {
+    list(data.system.nodes)
+      .filter((node) => (node.layer || layers[0].id) === layer.id)
+      .forEach((node, row) => { nodePos[node.id] = { col, row }; });
+  });
+  const drawable = (from, to) => {
+    const a = nodePos[from];
+    const b = nodePos[to];
+    if (!a || !b) return false;
+    if (a.col === b.col) return Math.abs(a.row - b.row) === 1;
+    return Math.abs(a.col - b.col) === 1;
+  };
+
+  function drawEdges() {
+    if (!map || !edgesSvg) return;
+    const box = map.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    edgesSvg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    edgesSvg.querySelectorAll('path.edge').forEach((path) => path.remove());
+    list(data.system.edges).filter((edge) => drawable(edge.from, edge.to)).forEach((edge) => {
+      const aEl = map.querySelector(`[data-node="${edge.from}"]`);
+      const bEl = map.querySelector(`[data-node="${edge.to}"]`);
+      if (!aEl || !bEl) return;
+      const a = centreOf(aEl, box);
+      const b = centreOf(bEl, box);
+      // Anchor on the borders so the arrowhead is visible and never lands under a box.
+      const start = borderPoint(a, b.x, b.y);
+      const end = borderPoint(b, a.x, a.y);
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const len = Math.hypot(dx, dy) || 1;
+      // A gentle perpendicular bow keeps parallel edges from sitting on top of each other.
+      const bow = Math.min(18, len * 0.1);
+      const cx = (start.x + end.x) / 2 + (-dy / len) * bow;
+      const cy = (start.y + end.y) / 2 + (dx / len) * bow;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`);
+      path.setAttribute('class', 'edge');
+      path.setAttribute('marker-end', 'url(#arrow)');
+      edgesSvg.appendChild(path);
+    });
+  }
+
+  let edgeFrame = 0;
+  const scheduleEdges = () => {
+    cancelAnimationFrame(edgeFrame);
+    edgeFrame = requestAnimationFrame(drawEdges);
+  };
+  scheduleEdges();
+  window.addEventListener('resize', scheduleEdges);
+  if (window.ResizeObserver) new ResizeObserver(scheduleEdges).observe(map);
+  window.addEventListener('load', scheduleEdges);
+
+  // ------------------------------------------------------------ changes
+  const changes = list(data.changes);
+  $('#changes').innerHTML = changes.length ? changes.map((change) => `
+    <article class="change">
+      <div class="change-top">
+        <h3>${esc(change.title)}</h3>
+        ${change.risk ? chip(change.risk + ' risk', change.risk) : ''}
+        <span class="change-date">${esc(change.date || '')}</span>
+      </div>
+      <p>${esc(change.outcome || '')}</p>
+      ${change.detail ? `<p class="detail">${esc(change.detail)}</p>` : ''}
+      ${change.files ? `<p class="files">${esc(change.files)} files changed</p>` : ''}
+      ${change.url ? `<p class="files"><a href="${esc(change.url)}">Pull request</a></p>` : ''}
+    </article>`).join('') : '<p class="empty">No changes recorded for this window.</p>';
+
+  // ------------------------------------------------------------ risk
+  const risks = list(data.risks);
+  const rank = { high: 3, medium: 2, low: 1 };
+  const severity = (consequence, coverage) => rank[consequence] + (4 - rank[coverage]);
+  const cells = {
+    high: { low: [], medium: [], high: [] },
+    medium: { low: [], medium: [], high: [] },
+    low: { low: [], medium: [], high: [] }
+  };
+  risks.forEach((risk) => {
+    if (cells[risk.consequence] && cells[risk.consequence][risk.coverage]) {
+      cells[risk.consequence][risk.coverage].push(risk);
+    }
+  });
+
+  const cols = ['low', 'medium', 'high'];
+  const rows = ['high', 'medium', 'low'];
+  let heat = '<thead><tr><th class="row"></th>' + cols.map((c) => `<th>Coverage ${c}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach((consequence) => {
+    heat += `<tr><th class="row">Consequence ${consequence}</th>`;
+    cols.forEach((coverage) => {
+      const score = severity(consequence, coverage);
+      const cls = score >= 6 ? 'sev-critical' : score === 5 ? 'sev-high' : score === 4 ? 'sev-medium' : 'sev-low';
+      const items = cells[consequence][coverage];
+      heat += `<td class="${cls}">${items.length
+        ? items.map((risk) => `<span class="heat-chip" title="${esc(risk.module)}">${esc(risk.label || risk.module)}</span>`).join('')
+        : '<span class="heat-empty">·</span>'}</td>`;
+    });
+    heat += '</tr>';
+  });
+  heat += '</tbody>';
+  $('#heat').innerHTML = heat;
+
+  $('#risk-cards').innerHTML = risks.slice().sort((a, b) => severity(b.consequence, b.coverage) - severity(a.consequence, a.coverage)).map((risk) => `
+    <article class="risk-card">
+      <div class="risk-head">
+        ${riskDot(risk.consequence)}
+        <h3>${esc(risk.label || risk.module)}</h3>
+        ${chip(risk.consequence + ' consequence', risk.consequence)}
+        ${chip(risk.coverage + ' coverage', risk.coverage === 'high' ? 'ok' : risk.coverage === 'low' ? 'gap' : '')}
+      </div>
+      <p>${esc(risk.why || '')}</p>
+      <div class="risk-meta"><code>${esc(risk.module)}</code>${risk.test ? ` · tested by <code>${esc(risk.test)}</code>` : ' · no test named'}</div>
+      ${risk.action ? `<div class="risk-action">${esc(risk.action)}</div>` : ''}
+    </article>`).join('') || '<p class="empty">No risk surfaces recorded.</p>';
+
+  // ------------------------------------------------------------ tests
+  $('#test-summary').textContent = text(data.tests.summary, 'No test summary recorded.');
+  const behaviours = list(data.tests.behaviours);
+  $('#behaviours').innerHTML = behaviours.length ? behaviours.map((item) => `
+    <div class="behaviour">
+      <span class="status ${item.covered ? 'ok' : 'gap'}">${item.covered ? 'Covered' : 'Gap'}</span>
+      <div>
+        <b>${esc(item.behaviour)}</b>
+        <div class="meta">${esc(item.kind || 'test')}${list(item.tests).length ? ' · ' + list(item.tests).map(esc).join(', ') : ''}</div>
+      </div>
+    </div>`).join('') : '<p class="empty">No behaviours mapped. That is a finding, not an empty section.</p>';
+
+  const gaps = list(data.tests.gaps);
+  $('#gaps').innerHTML = gaps.length
+    ? `<b>Named gaps</b><ul>${gaps.map((gap) => `<li>${esc(gap)}</li>`).join('')}</ul>`
+    : '<b>No named gaps.</b> That is not proof of coverage. Ask what the tests do not touch.';
+
+  // ------------------------------------------------------------ quiz
+  const questions = list(data.questions);
+  $('#quiz').innerHTML = questions.length ? questions.map((question, index) => `
+    <div class="q">
+      <div class="q-head"><span class="q-num">${index + 1}</span><p>${esc(question.q)}</p></div>
+      <button class="reveal" type="button" aria-expanded="false">Reveal answer</button>
+      <div class="answer" hidden>
+        <p>${esc(question.a)}</p>
+        ${question.why ? `<p class="why">${esc(question.why)}</p>` : ''}
+      </div>
+    </div>`).join('') : '<p class="empty">No questions recorded. The walkthrough did not test recall.</p>';
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.reveal');
+    if (!button) return;
+    const answer = button.nextElementSibling;
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    button.textContent = open ? 'Reveal answer' : 'Hide answer';
+    if (answer) answer.hidden = open;
+  });
+
+  // ------------------------------------------------------------ drift
+  const driftLabels = {
+    new_dependencies: 'New dependencies',
+    new_routes: 'New routes',
+    new_tables: 'New tables',
+    new_services: 'New services',
+    removed: 'Removed'
+  };
+  $('#drift').innerHTML = Object.keys(driftLabels).map((key) => {
+    const items = list(data.drift && data.drift[key]);
+    return `<div class="drift-col"><h3>${driftLabels[key]}</h3>${items.length
+      ? `<div class="chips">${items.map((item) => chip(item)).join('')}</div>`
+      : '<span class="none">No change</span>'}</div>`;
+  }).join('');
+
+  // ------------------------------------------------------------ watch
+  const watch = list(data.watch);
+  $('#watch').innerHTML = watch.length ? watch.map((item) => `
+    <li>
+      <h3>${esc(item.title)}</h3>
+      <p>${esc(item.detail || '')}</p>
+      ${item.action ? `<p class="action">${esc(item.action)}</p>` : ''}
+    </li>`).join('') : '<li><h3>Nothing recorded</h3><p>Ask for a risk-focused walkthrough before the next release.</p></li>';
+
+  // ------------------------------------------------------------ glossary
+  const glossary = list(data.glossary);
+  $('#glossary').innerHTML = glossary.length ? glossary.map((item) => `
+    <dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd>`).join('')
+    : '<dt>No terms</dt><dd>Add a term only when it would otherwise slow the owner down.</dd>';
+
+  // ------------------------------------------------------------ footer
+  const method = [
+    data.meta.generated_by && `Generated by ${data.meta.generated_by}`,
+    data.meta.commit && `from commit ${data.meta.commit}`,
+    data.meta.date && `on ${data.meta.date}`,
+    data.meta.scope && `scope: ${data.meta.scope}`
+  ].filter(Boolean).join(' ');
+  $('#method').textContent = method;
+})();
+</script>
+</body>
+</html>

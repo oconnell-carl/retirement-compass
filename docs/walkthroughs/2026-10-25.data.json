@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "repo": "retirement-compass",
+    "root": "/Users/carl/projects/oconnell-carl/retirement-compass",
+    "date": "2026-10-25",
+    "scope": "full",
+    "since": null,
+    "commit": "02de98d",
+    "branch": "main",
+    "previous": null,
+    "generated_by": "Claude Code · codebase-walkthrough"
+  },
+  "summary": {
+    "one_liner": "An Irish retirement planner that runs entirely in the browser.",
+    "what_it_does": "Projects pensions, State Pension, tax, savings and spending year by year, tests the plan against a thousand market paths, and says in a sentence whether the money lasts and what would change that.",
+    "who_for": "People in Ireland planning retirement, singly or as a couple.",
+    "stack": ["React 19", "TypeScript", "Vite", "Zustand", "zod", "d3-scale", "Vitest", "Playwright", "axe"],
+    "deploy": "Static build. No backend, no account, no tracking. Plans live in local storage and share links carry the plan in the URL fragment.",
+    "size": "83 source files · 5 test suites · no coverage summary"
+  },
+  "system": {
+    "layers": [
+      {"id": "client", "label": "Runs in the browser"},
+      {"id": "domain", "label": "Domain logic"},
+      {"id": "data", "label": "Data and storage"},
+      {"id": "external", "label": "Outside the app"}
+    ],
+    "nodes": [
+      {"id": "ui", "layer": "client", "label": "React UI", "detail": "Wizard, plan dashboard, comparisons, print view and charts", "risk": "low", "path": "src/app"},
+      {"id": "engine", "layer": "domain", "label": "Projection engine", "detail": "Pure project(plan, jurisdiction): year rows, warnings, milestones", "risk": "high", "path": "src/engine"},
+      {"id": "rules", "layer": "domain", "label": "Irish rules", "detail": "Tax, USC, PRSI, State Pension, pensions, SFT and life tables", "risk": "high", "path": "src/jurisdictions/ie"},
+      {"id": "worker", "layer": "domain", "label": "Analysis worker", "detail": "Monte Carlo and the solvers, off the main thread", "risk": "medium", "path": "src/app/analysis"},
+      {"id": "schema", "layer": "data", "label": "Plan schema", "detail": "zod validation and share-link encode and decode", "risk": "medium", "path": "src/app/lib/schema.ts"},
+      {"id": "storage", "layer": "data", "label": "Saved plans", "detail": "localStorage scenarios, persistence and merge on load", "risk": "medium", "path": "src/app/state/store.ts"},
+      {"id": "none", "layer": "external", "label": "No backend", "detail": "No server, account, analytics or third-party calls", "risk": "low", "path": null}
+    ],
+    "edges": [
+      {"from": "ui", "to": "engine", "label": "plan inputs"},
+      {"from": "engine", "to": "rules", "label": "reads figures"},
+      {"from": "ui", "to": "worker", "label": "analysis requests"},
+      {"from": "worker", "to": "engine", "label": "runs simulation"},
+      {"from": "ui", "to": "storage", "label": "save and load"},
+      {"from": "storage", "to": "schema", "label": "validate persisted plans"},
+      {"from": "ui", "to": "schema", "label": "parse share links"}
+    ]
+  },
+  "changes": [
+    {
+      "title": "Production polish",
+      "outcome": "Tests, accessibility, docs and CI",
+      "detail": "Added Vitest and Playwright, axe audits in light and dark, a CI workflow, a rules-update guide, and a CLAUDE.md with architecture rules. Removed the old single-file prototype.",
+      "date": "2026-10-23",
+      "files": 25,
+      "risk": "low",
+      "url": null
+    },
+    {
+      "title": "The web app",
+      "outcome": "A wizard, plan dashboard, comparisons, charts and saved scenarios",
+      "detail": "Built the React surface, the zustand store, the analysis worker and the chart set. The product became usable end to end.",
+      "date": "2026-10-23",
+      "files": 60,
+      "risk": "medium",
+      "url": null
+    },
+    {
+      "title": "Rebuilt foundation",
+      "outcome": "A typed engine and Irish rules behind a Jurisdiction interface",
+      "detail": "Separated projection from country rules. The engine became a pure function and the Irish figures moved into one data snapshot per tax year.",
+      "date": "2026-10-23",
+      "files": 20,
+      "risk": "high",
+      "url": null
+    }
+  ],
+  "risks": [
+    {
+      "module": "src/jurisdictions/ie/rules.ts",
+      "label": "Irish tax and pension figures",
+      "consequence": "high",
+      "coverage": "high",
+      "why": "A wrong band, rate or threshold changes every projection and can be worse than a crash. The code is the product's claim to correctness.",
+      "test": "src/jurisdictions/ie/ie.test.ts",
+      "action": "Every change needs a published worked example cited next to the figure. Treat rules changes as high risk regardless of diff size."
+    },
+    {
+      "module": "src/engine/projection.ts",
+      "label": "Projection engine",
+      "consequence": "high",
+      "coverage": "high",
+      "why": "One wrong branch changes every year row, warning and milestone. It is pure, which makes it testable, but it is also 999 lines and the centre of the product.",
+      "test": "src/engine/engine.test.ts",
+      "action": "Keep UI code out. Add a regression test for every reported calculation bug."
+    },
+    {
+      "module": "src/app/state/store.ts",
+      "label": "Saved-plan migration",
+      "consequence": "high",
+      "coverage": "low",
+      "why": "Plans live in local storage. A schema change without a migration can reject or corrupt a plan a user saved months ago, and there is no migration test yet.",
+      "test": "src/app/lib/lib.test.ts",
+      "action": "Before the first schemaVersion bump, add a test that loads a v1 plan and asserts the migrated result."
+    },
+    {
+      "module": "src/app/lib/schema.ts",
+      "label": "Share-link parsing",
+      "consequence": "medium",
+      "coverage": "medium",
+      "why": "Share links carry the whole plan in the URL fragment. Malformed or hostile input must be rejected cleanly, not crash the app.",
+      "test": "src/app/lib/lib.test.ts",
+      "action": "Keep the round-trip and invalid-fragment tests. Add a size limit and a fuzz case."
+    },
+    {
+      "module": "src/app/analysis",
+      "label": "Monte Carlo and solvers",
+      "consequence": "medium",
+      "coverage": "medium",
+      "why": "The worker is off the main thread, so wiring bugs show up as a stuck spinner rather than a wrong number. The simulation is seeded and repeatable.",
+      "test": "src/engine/engine.test.ts",
+      "action": "Test the worker boundary once end to end, not just the pure functions."
+    },
+    {
+      "module": "src/app",
+      "label": "UI, charts and accessibility",
+      "consequence": "low",
+      "coverage": "high",
+      "why": "A visual bug is annoying, not financially harmful. The e2e suite covers the main flows and axe audits four pages in light and dark.",
+      "test": "e2e/app.spec.ts",
+      "action": "Add a visual regression check for the charts before the next redesign."
+    },
+    {
+      "module": "src/app/pages/HowItWorksPage.tsx",
+      "label": "Rules copy and sources",
+      "consequence": "medium",
+      "coverage": "low",
+      "why": "The page names the Budget year and the rules. Stale copy is a trust failure even when the calculation is right.",
+      "test": "e2e/app.spec.ts",
+      "action": "Keep the copy checklist in docs/updating-rules.md and run it with every Budget change."
+    }
+  ],
+  "tests": {
+    "summary": "Five unit suites, one Playwright suite, and axe audits on four pages in light and dark. Coverage is inferred from test names and files; there is no coverage summary or mutation run.",
+    "behaviours": [
+      {"behaviour": "A new user can complete the wizard and see an answer", "covered": true, "kind": "e2e", "tests": ["e2e/app.spec.ts"]},
+      {"behaviour": "The example plan can be explored, changed and undone", "covered": true, "kind": "e2e", "tests": ["e2e/app.spec.ts"]},
+      {"behaviour": "Plans survive a reload", "covered": true, "kind": "e2e", "tests": ["e2e/app.spec.ts"]},
+      {"behaviour": "Home, wizard, plan and how-it-works have no serious accessibility violations in light or dark", "covered": true, "kind": "a11y", "tests": ["e2e/app.spec.ts", "@axe-core/playwright"]},
+      {"behaviour": "Income tax and USC match a Dept of Finance Budget 2027 worked example", "covered": true, "kind": "unit", "tests": ["src/jurisdictions/ie/ie.test.ts"]},
+      {"behaviour": "State Pension pro-rates by contributions like the DSP example", "covered": true, "kind": "unit", "tests": ["src/jurisdictions/ie/ie.test.ts"]},
+      {"behaviour": "PRSI uses the blended 2027 rate and Class S rules", "covered": true, "kind": "unit", "tests": ["src/jurisdictions/ie/ie.test.ts"]},
+      {"behaviour": "ARF drawdown fills the 20% band before touching savings", "covered": true, "kind": "unit", "tests": ["src/engine/engine.test.ts"]},
+      {"behaviour": "Monte Carlo is repeatable for a seed and matches the steady projection with no volatility", "covered": true, "kind": "unit", "tests": ["src/engine/engine.test.ts"]},
+      {"behaviour": "Share links round-trip a plan through the URL fragment", "covered": true, "kind": "unit", "tests": ["src/app/lib/lib.test.ts"]},
+      {"behaviour": "A plan saved under an older schemaVersion still loads after a schema change", "covered": false, "kind": "migration", "tests": []},
+      {"behaviour": "A plan with thousands of rows exports or prints in reasonable time", "covered": false, "kind": "performance", "tests": []},
+      {"behaviour": "Charts render identically after a visual change", "covered": false, "kind": "visual", "tests": []}
+    ],
+    "gaps": [
+      "No migration test for a schemaVersion bump, the highest-consequence data risk.",
+      "No performance test for very large plans.",
+      "No visual regression test for the charts.",
+      "CI runs Chromium only; Safari and Firefox are untested.",
+      "No mutation or coverage gate, so test strength is inferred rather than measured."
+    ]
+  },
+  "questions": [
+    {
+      "q": "Which module owns the Irish tax figures, and which test pins them to a published worked example?",
+      "a": "src/jurisdictions/ie/rules.ts holds the yearly snapshots, with tax logic in src/jurisdictions/ie/tax.ts. src/jurisdictions/ie/ie.test.ts matches Dept of Finance Budget 2027 worked example 10 and a Revenue joint-exemption example.",
+      "why": "If you cannot name the owner and the pinning test, you cannot judge a rules change."
+    },
+    {
+      "q": "If the saved-plan schema changes, what happens to a plan saved last month, and what handles it?",
+      "a": "src/app/lib/schema.ts validates schemaVersion 1 with zod, and src/app/state/store.ts merges persisted state on load. There is no migration test or migration code for a version bump yet, so this is a named gap.",
+      "why": "This is the highest-consequence data risk in a browser-only app: a user's saved plan is the product."
+    },
+    {
+      "q": "What leaves the browser, and what stays on the device?",
+      "a": "Nothing leaves. There is no backend, account, analytics or third-party call. Plans are in localStorage, and share links encode the plan in the URL fragment, which is not sent to a server.",
+      "why": "This is a privacy and security strength. It should be a deliberate constraint, not an accident."
+    }
+  ],
+  "drift": {
+    "new_dependencies": [],
+    "new_routes": [],
+    "new_tables": [],
+    "new_services": [],
+    "removed": []
+  },
+  "watch": [
+    {
+      "title": "Rules changes are the highest-consequence work",
+      "detail": "The engine is well tested, but a wrong figure is a product failure, not a crash. The rules snapshots change every Budget.",
+      "action": "Keep rules changes in the high-risk tier and require a cited worked example for every changed figure."
+    },
+    {
+      "title": "Saved-plan migration is untested",
+      "detail": "A schemaVersion bump without a migration test could reject or corrupt plans users already saved.",
+      "action": "Add a v1-to-v2 fixture test before the first schema change, not after it."
+    },
+    {
+      "title": "Test strength is inferred, not measured",
+      "detail": "The suite is behaviour-rich, but there is no coverage or mutation gate, CI runs Chromium only, and charts have no visual check.",
+      "action": "Add coverage reporting and a nightly full-browser run; add mutation testing on changed files when the factory starts."
+    }
+  ],
+  "glossary": [
+    {"term": "ARF", "definition": "Approved Retirement Fund: an Irish post-retirement investment vehicle with minimum annual withdrawals."},
+    {"term": "SFT", "definition": "Standard Fund Threshold: the lifetime pension cap above which a higher tax charge can apply."},
+    {"term": "PRSI", "definition": "Pay-Related Social Insurance: Irish social insurance contributions, with different classes and rates."},
+    {"term": "USC", "definition": "Universal Social Charge: an Irish income charge on top of income tax."},
+    {"term": "DB / DC", "definition": "Defined Benefit pays a promised pension; Defined Contribution pays whatever the fund is worth."},
+    {"term": "State Pension (Contributory)", "definition": "The Irish contributory pension, based on the PRSI contribution record."},
+    {"term": "Deflator", "definition": "Converts future nominal euros into today's money so projected totals are comparable."},
+    {"term": "Monte Carlo", "definition": "Runs many random market paths to estimate the chance a plan lasts."}
+  ]
+}
