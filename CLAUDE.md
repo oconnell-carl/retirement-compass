@@ -2,6 +2,34 @@
 
 Irish retirement planner. Static React app, no backend. See README.md for the overview.
 
+## How work happens here
+
+This project is the pilot for the software-factory method (private:
+`github.com/oconnell-carl/software-factory`). Read `docs/architecture.md` and
+`docs/risk-and-merge.md` there before any change that is not obviously trivial.
+
+What that changes for you:
+
+- **One writer.** Do not spawn subagents that write to this repo. Read-only
+  exploration is fine.
+- **Out of scope.** `.github/workflows/`, `docs/walkthroughs/` and the acceptance
+  criteria in the brief are not yours to edit. If a test or a workflow needs to
+  change, say so in the pull request instead of changing it.
+- **The pull request is the merge card.** Say what changed, which criteria it meets
+  and the evidence for each. Leave the verdict blank — the reviewer sets it. Fill
+  "Not verified" even when it is one line.
+- **State the tier** you believe the change is, and why, from the map below.
+
+| Tier | Paths |
+|---|---|
+| D | None yet: no auth, payments or personal data. If that changes, this row changes first. |
+| C | `src/jurisdictions/ie/`, `src/engine/projection.ts`, `src/app/lib/schema.ts`, `src/app/state/store.ts`, `src/app/pages/HowItWorksPage.tsx` |
+| B | `src/app` and `src/engine` outside the paths above |
+| A | tests, `docs/`, styles, copy, dependency patches |
+
+Unsure which tier: take the higher one and say why it was unclear. Diff size is
+not an input — a three-line change to a tax threshold is tier C.
+
 ## Commands
 
 - `npm run dev`: dev server on port 5173
