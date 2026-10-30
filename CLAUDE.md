@@ -27,6 +27,16 @@ What that changes for you:
 Unsure which tier: take the higher one and say why it was unclear. Diff size is
 not an input — a three-line change to a tax threshold is tier C.
 
+## Merging
+
+Branch protection is off. This repository is private on a free plan, so GitHub does
+not enforce required status checks: a failing check does not stop a merge. Every
+merge is the owner's click. `cstack-ship` stops at ready for every tier, including
+A, and never enables auto-merge here.
+
+Revisit when the owner moves to a plan with protected branches, or the repository
+becomes public. Then required checks come back on and tier A can merge again.
+
 ## Production
 
 None yet. The app is a static build with no deploy job and no error stream, so the
