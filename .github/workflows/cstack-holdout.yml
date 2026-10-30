@@ -1,0 +1,36 @@
+# The path rule is the instruction. This job is the constraint (D4, D17).
+#
+# The writer must not edit the criteria it is judged against. A change to the
+# holdout path is a deliberate owner act: if it is genuinely needed, the owner
+# raises the tier and merges this job's failure by hand, so the edit is never quiet.
+name: cstack holdout guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  holdout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail if the holdout path is in the diff
+        run: |
+          git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          if ! git cat-file -e "origin/${{ github.base_ref }}:holdout" 2>/dev/null; then
+            echo "holdout/ is not on the base branch yet. This pull request creates it, so there is nothing to protect."
+            exit 0
+          fi
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^holdout/' || true)
+          if [ -n "$changed" ]; then
+            echo "::error::This pull request changes holdout/. The writer may not edit the criteria it is judged against."
+            echo "$changed"
+            exit 1
+          fi
+          echo "holdout/ untouched"

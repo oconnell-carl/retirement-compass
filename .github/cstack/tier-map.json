@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "default": "B",
+  "_comment": [
+    "The minimum tier each path forces (D29 in the method repo).",
+    "The most specific match wins. A suffix rule competes on its own length, so a",
+    "test beside the rules module stays C while a test beside a component is A.",
+    "The card may declare higher. It may never declare lower.",
+    "claims marks the paths that run the domain pass (D31)."
+  ],
+  "paths": {
+    "A": ["docs/", "e2e/", "README.md", "package-lock.json", "src/app/styles/"],
+    "B": ["src/"],
+    "C": [
+      ".github/",
+      "package.json",
+      "src/jurisdictions/ie/",
+      "src/engine/projection.ts",
+      "src/app/lib/schema.ts",
+      "src/app/state/store.ts",
+      "src/app/pages/HowItWorksPage.tsx",
+      "holdout/",
+      "vite.config.ts",
+      "playwright.config.ts",
+      ".prettierignore"
+    ],
+    "D": []
+  },
+  "suffixes": {
+    "A": [".test.ts", ".test.tsx"]
+  },
+  "claims": ["src/jurisdictions/ie/", "src/app/pages/HowItWorksPage.tsx"]
+}

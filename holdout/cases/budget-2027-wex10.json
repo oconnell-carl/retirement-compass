@@ -1,0 +1,23 @@
+{
+  "id": "budget-2027-wex10",
+  "source": "Dept of Finance, Budget 2027 Tax Policy Changes (6 Oct 2026), worked example 10",
+  "checked": "2026-10-23",
+  "why": "A pension-age single person on an occupational pension, the State Pension and the Living Alone Increase. The case the app's tax engine was originally built against.",
+  "year": 2026,
+  "input": {
+    "assessment": "single",
+    "people": [
+      {
+        "age": 77,
+        "occupationalPension": 22000,
+        "statePension": 16708,
+        "receivingStatePension": true
+      }
+    ]
+  },
+  "expect": {
+    "incomeTax": 3497,
+    "usc": 260,
+    "prsi": 0
+  }
+}
