@@ -12,23 +12,28 @@ What that changes for you:
 
 - **One writer.** Do not spawn subagents that write to this repo. Read-only
   exploration is fine.
-- **Out of scope.** `.github/workflows/`, `docs/walkthroughs/` and the acceptance
-  criteria in the brief are not yours to edit. If a test or a workflow needs to
-  change, say so in the pull request instead of changing it.
+- **Out of scope.** `.github/` (workflows and `.github/cstack/`), `holdout/`,
+  `REVIEW.md`, `docs/known-issues.md`, `docs/walkthroughs/`, `vite.config.ts`,
+  `playwright.config.ts`, and the acceptance criteria in the brief are not yours to
+  edit. If one of them needs to change, say so in the pull request.
 - **The pull request is the merge card.** Say what changed, which criteria it meets
   and the evidence for each. Leave the verdict blank — the reviewer sets it. Fill
   "Not verified" even when it is one line.
-- **State the tier** you believe the change is, and why, from the map below.
-
-| Tier | Paths |
-|---|---|
-| D | None yet: no auth, payments or personal data. If that changes, this row changes first. |
-| C | `src/jurisdictions/ie/`, `src/engine/projection.ts`, `src/app/lib/schema.ts`, `src/app/state/store.ts`, `src/app/pages/HowItWorksPage.tsx` |
-| B | `src/app` and `src/engine` outside the paths above |
-| A | tests, `docs/`, styles, copy, dependency patches |
+- **State the tier** in the card. The floor is computed from
+  `.github/cstack/tier-map.json` by CI, which fails a pull request that declares
+  below it. That file is the map, not this one; the table that used to live here was
+  a second copy and drifted.
 
 Unsure which tier: take the higher one and say why it was unclear. Diff size is
 not an input — a three-line change to a tax threshold is tier C.
+
+## Production
+
+None yet. The app is a static build with no deploy job and no error stream, so the
+late oracle in the method's stage 6 does not exist here. What stands in for it:
+`npm run build` and the Playwright suite in CI, and the verifier running the change
+locally. A card with an empty "Not verified" section on a non-trivial change is
+wrong: say that there is no production instead.
 
 ## Commands
 
