@@ -101,7 +101,7 @@ export function RouteMap({
 
   // The home chart keeps the map language without interaction: the contour labels and one
   // retirement trig point, when there is room for them.
-  const annotateMinimal = minimal && width >= 520
+  const annotateMinimal = minimal && width >= 440
   const minimalMarker = annotateMinimal
     ? items.find((item) => /retire/i.test(item.label))
     : undefined
