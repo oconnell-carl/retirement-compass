@@ -26,24 +26,29 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.12;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   font-variation-settings: 'opsz' 48;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
+  font-size: clamp(var(--text-3xl), 7vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   font-variation-settings: 'opsz' 96;
 }
 
 h2 {
   font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 
 h3 {
   font-size: var(--text-lg);
+  line-height: 1.25;
   font-variation-settings: 'opsz' 24;
 }
 

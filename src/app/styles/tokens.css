@@ -45,16 +45,23 @@
   --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
 
-  /* Type scale after Bringhurst: 12 14 16 18 21 24 36 48 60. */
+  /* Type scale after Bringhurst: 12 14 16 18 21 24 28 36 48 60. */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.3125rem;
   --text-2xl: 1.5rem;
+  --text-figure: 1.75rem;
   --text-3xl: 2.25rem;
   --text-4xl: 3rem;
   --text-5xl: 3.75rem;
+
+  /* One easing curve and three durations, used by every transition. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-medium: 200ms;
+  --dur-enter: 400ms;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

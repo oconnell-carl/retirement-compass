@@ -61,22 +61,16 @@ export function ScenarioBar({ onEdit }: { onEdit: () => void }) {
           <Popover.Portal>
             <Popover.Content className={controls.popover} sideOffset={6} align="start">
               <form
+                className={styles.popoverForm}
                 onSubmit={(e) => {
                   e.preventDefault()
                   if (newName.trim()) renameScenario(active.id, newName.trim())
                 }}
-                style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
               >
                 <Field label="Scenario name">
                   <TextInput value={newName} onChange={setNewName} />
                 </Field>
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 'var(--space-2)',
-                    justifyContent: 'space-between',
-                  }}
-                >
+                <div className={styles.popoverActions}>
                   <Popover.Close asChild>
                     <Button type="submit" size="sm" variant="primary">
                       Rename

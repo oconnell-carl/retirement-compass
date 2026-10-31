@@ -37,6 +37,18 @@
   gap: var(--space-1);
 }
 
+.popoverForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.popoverActions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
 .status {
   color: var(--accent);
   font-size: var(--text-sm);
@@ -51,7 +63,7 @@
 }
 
 .headline {
-  font-size: clamp(var(--text-3xl), 5.5vw, var(--text-5xl));
+  font-size: clamp(var(--text-3xl), 7vw, 4rem);
   max-width: 18ch;
 }
 
@@ -90,9 +102,11 @@
 
 .statValue {
   margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  line-height: 1.2;
+  font-family: var(--font-body);
+  font-size: var(--text-figure);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
 .statNote {
@@ -157,7 +171,7 @@
 }
 
 .suggestionTitle {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .suggestionDetail {
@@ -189,11 +203,11 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--waypoint);
-  border-left-width: 4px;
+  border: 1px solid var(--rule-strong);
+  border-left: 2px solid var(--waypoint);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 6px 24px rgb(28 51 65 / 0.14);
+  box-shadow: 0 4px 16px rgb(28 51 65 / 0.1);
 }
 
 .whatIfText {
@@ -216,24 +230,60 @@
 }
 
 .note {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: var(--space-3);
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--rule);
   color: var(--ink-2);
 }
 
-.noteIcon {
-  color: var(--ink-3);
-  padding-top: 2px;
+.noteWarning {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-3);
 }
 
 .noteWarning .noteIcon {
   color: var(--waypoint-ink);
+  padding-top: 2px;
 }
 
 /* Year table */
+.yearsSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.yearsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.yearsSummary::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+details[open] > .yearsSummary::before {
+  transform: rotate(45deg);
+}
+
+.yearsTitle {
+  display: inline;
+  font-size: var(--text-2xl);
+  color: var(--ink);
+}
+
+.yearsBody {
+  margin-top: var(--space-4);
+}
+
 .tableTools {
   display: flex;
   flex-wrap: wrap;

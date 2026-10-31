@@ -99,6 +99,13 @@ export function RouteMap({
 
   const items = useMemo(() => milestoneItems(plan, projection), [projection, plan])
 
+  // The home chart keeps the map language without interaction: the contour labels and one
+  // retirement trig point, when there is room for them.
+  const annotateMinimal = minimal && width >= 440
+  const minimalMarker = annotateMinimal
+    ? items.find((item) => /retire/i.test(item.label))
+    : undefined
+
   const marginLeft = 52
   const marginRight = 12
   const x = scaleLinear()
@@ -112,7 +119,7 @@ export function RouteMap({
     : (placed?.waypoints ?? items.map((item) => ({ ...item, row: -1, anchorEnd: false })))
   const rows = placed?.rows ?? 0
   const trackY = minimal ? 0 : rows * ROW_HEIGHT + 26
-  const marginTop = minimal ? 10 : trackY + 8
+  const marginTop = minimal ? (minimalMarker ? 40 : 14) : trackY + 8
   const marginBottom = 30
   const plotBottom = height - marginBottom
 
@@ -124,6 +131,12 @@ export function RouteMap({
   const yMax = Math.max(1, hasBands ? Math.min(Math.max(p90Max, steadyMax), cap) : steadyMax * 1.1)
   const y = scaleLinear().domain([0, yMax]).nice(5).range([plotBottom, marginTop])
   const yTicks = y.ticks(5)
+  const markerValue =
+    minimalMarker === undefined
+      ? 0
+      : (bandByYear.get(minimalMarker.year)?.p50 ??
+        steady[minimalMarker.year - first] ??
+        y.domain()[0]!)
 
   const ageTicks = years.filter((yr) => (yr - p1.birthYear) % (width < 520 ? 10 : 5) === 0)
 
@@ -158,7 +171,7 @@ export function RouteMap({
   }
   const labelBand = bands[labelIndex]
   const contourLabels: Array<{ text: string; y: number }> = []
-  if (labelBand && !minimal) {
+  if (labelBand && (!minimal || annotateMinimal)) {
     const yp90 = y(Math.min(labelBand.p90, y.domain()[1]!))
     const yp50 = y(labelBand.p50)
     const yp10 = y(labelBand.p10)
@@ -201,7 +214,7 @@ export function RouteMap({
   const tooltipLeft = hx > width * 0.6 ? hx - 12 : hx + 12
   const description = `${title}. From ${first} to ${last}, in today's money. ${
     shortfallYear ? `Money runs short in ${shortfallYear}.` : 'Spending is covered throughout.'
-  } Use the left and right arrow keys to read each year.`
+  }${minimal ? '' : ' Use the left and right arrow keys to read each year.'}`
 
   return (
     <figure className={styles.figure} ref={ref} data-pending={pending || undefined}>
@@ -248,11 +261,9 @@ export function RouteMap({
             {yr - p1.birthYear}
           </text>
         ))}
-        {!minimal ? (
-          <text className={styles.axisTitle} x={plotRight} y={height - 1} textAnchor="end">
-            {nameOf(p1) === 'You' ? 'Your age' : `${nameOf(p1)}'s age`}
-          </text>
-        ) : null}
+        <text className={styles.axisTitle} x={plotRight} y={height - 1} textAnchor="end">
+          {nameOf(p1) === 'You' ? 'Your age' : `${nameOf(p1)}'s age`}
+        </text>
 
         {!minimal ? (
           <g aria-hidden="true">
@@ -274,7 +285,7 @@ export function RouteMap({
                 />
                 <path
                   className={[styles.waypoint, w.critical ? styles.waypointCritical : ''].join(' ')}
-                  d={`M${x(w.year)},${trackY - 10} l5.5,9.5 h-11 z`}
+                  d={`M${x(w.year)},${trackY - 11} l6.5,11 h-13 z`}
                 />
               </g>
             ))}
@@ -287,7 +298,7 @@ export function RouteMap({
                   x1={x(w.year)}
                   x2={x(w.year)}
                   y1={trackY - 15 - w.row * ROW_HEIGHT}
-                  y2={trackY - 11}
+                  y2={trackY - 12}
                 />
               ))}
             {waypoints
@@ -337,6 +348,30 @@ export function RouteMap({
               </text>
             ))
           : null}
+
+        {minimalMarker ? (
+          <g aria-hidden="true">
+            <line
+              className={styles.waypointStem}
+              x1={x(minimalMarker.year)}
+              x2={x(minimalMarker.year)}
+              y1={marginTop + 10}
+              y2={y(markerValue)}
+            />
+            <path
+              className={styles.waypoint}
+              d={`M${x(minimalMarker.year)},${marginTop} l6,10 h-12 z`}
+            />
+            <text
+              className={[styles.waypointLabel, styles.halo].join(' ')}
+              x={x(minimalMarker.year) + (x(minimalMarker.year) > plotRight - 96 ? -6 : 6)}
+              y={marginTop + 8}
+              textAnchor={x(minimalMarker.year) > plotRight - 96 ? 'end' : 'start'}
+            >
+              {minimalMarker.label}
+            </text>
+          </g>
+        ) : null}
 
         {hoverYear !== null ? (
           <g aria-hidden="true">

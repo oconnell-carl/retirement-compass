@@ -79,7 +79,7 @@ where one exists. Cite the source in a comment next to the figure.
   the stacking order in `src/app/charts/series.ts`. Do not reorder them or add a series colour
   without re-running the dataviz palette validator.
 - Bricolage Grotesque is for headings and the answer sentence only; IBM Plex Sans for everything
-  else. Tabular figures only in tables and axes.
+  else. Tabular figures in tables, axes and the four answer figures.
 - Every chart needs hover, keyboard reading and a table view.
 
 ## Copy

@@ -139,7 +139,7 @@
   border-radius: 999px;
   background: var(--rule-strong);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .switch[data-state='checked'] {
@@ -153,7 +153,7 @@
   border-radius: 50%;
   background: var(--surface);
   transform: translateX(0.1875rem);
-  transition: transform 120ms ease;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .switchThumb[data-state='checked'] {
@@ -223,7 +223,7 @@
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.5;
-  box-shadow: 0 8px 24px rgb(28 51 65 / 0.12);
+  box-shadow: 0 8px 24px rgb(28 51 65 / 0.1);
   z-index: 50;
 }
 
@@ -268,7 +268,7 @@
   inset: 0;
   background: rgb(14 28 36 / 0.35);
   z-index: 40;
-  animation: fade 160ms ease;
+  animation: fade var(--dur-medium) var(--ease-out);
 }
 
 .drawer {
@@ -282,7 +282,7 @@
   background: var(--paper);
   box-shadow: var(--shadow-drawer);
   z-index: 41;
-  animation: slide 200ms ease;
+  animation: slide var(--dur-enter) var(--ease-out);
 }
 
 .drawerHeader {

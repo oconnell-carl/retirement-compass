@@ -64,12 +64,12 @@ export function YearTable({ plan, projection }: { plan: Plan; projection: Projec
   return (
     <section className={styles.section} aria-labelledby="years">
       <details>
-        <summary>
-          <h2 id="years" style={{ display: 'inline' }}>
+        <summary className={styles.yearsSummary}>
+          <h2 id="years" className={styles.yearsTitle}>
             Year by year
           </h2>
         </summary>
-        <div className={styles.section} style={{ marginTop: 'var(--space-4)' }}>
+        <div className={[styles.section, styles.yearsBody].join(' ')}>
           <div className={styles.tableTools}>
             <Choice<Basis>
               label="Show amounts in"

@@ -3,12 +3,18 @@
   flex-direction: column;
   gap: var(--space-7);
   max-width: 46rem;
+  margin-inline: auto;
 }
 
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.header h1 {
+  font-size: clamp(var(--text-3xl), 4vw, var(--text-4xl));
+  letter-spacing: -0.02em;
 }
 
 .lede {
@@ -42,7 +48,7 @@
 }
 
 .rules dt {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 

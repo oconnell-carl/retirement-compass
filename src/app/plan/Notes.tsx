@@ -73,9 +73,11 @@ export function Notes({ plan, projection }: { plan: Plan; projection: Projection
             key={n.key}
             className={[styles.note, n.tone === 'warning' ? styles.noteWarning : ''].join(' ')}
           >
-            <span className={styles.noteIcon}>
-              <Icon name={n.tone === 'warning' ? 'warning' : 'info'} />
-            </span>
+            {n.tone === 'warning' ? (
+              <span className={styles.noteIcon}>
+                <Icon name="warning" />
+              </span>
+            ) : null}
             <span>{n.text}</span>
           </li>
         ))}
