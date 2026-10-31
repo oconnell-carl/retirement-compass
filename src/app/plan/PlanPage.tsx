@@ -80,6 +80,7 @@ export function PlanPage() {
           projection={analysis.projection}
           simulation={analysis.simulation}
           pending={analysis.pending}
+          height={440}
         />
       </section>
 

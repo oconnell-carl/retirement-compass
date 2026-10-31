@@ -63,7 +63,7 @@ export function HomePage() {
             plan={example}
             projection={projection}
             simulation={simulation}
-            height={300}
+            height={340}
             minimal
           />
           <figcaption className={styles.caption}>
