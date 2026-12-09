@@ -43,7 +43,7 @@ export function WizardPage() {
   const index = fromUrl >= 0 ? fromUrl : savedStep
   const step = STEPS[index]!
 
-  useWizardStepSync(index, setWizardStep, headingRef)
+  useWizardStepSync(index, fromUrl >= 0, setWizardStep, headingRef)
 
   if (fromUrl < 0) {
     return <Redirect to={`/start/${STEPS[savedStep]!.slug}`} replace />

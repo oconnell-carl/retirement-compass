@@ -34,8 +34,8 @@ async function runCheck(
 }
 
 function startStaticServer(distDir: string): Promise<{ server: http.Server; baseUrl: string }> {
-  const resolvedRoot = path.resolve(distDir)
-  const indexHtml = path.join(resolvedRoot, 'index.html')
+  const resolvedRoot = fs.realpathSync(path.resolve(distDir))
+  const indexHtml = fs.realpathSync(path.join(resolvedRoot, 'index.html'))
 
   const server = http.createServer((req, res) => {
     const rawUrl = req.url ?? '/'
@@ -68,9 +68,23 @@ function startStaticServer(distDir: string): Promise<{ server: http.Server; base
       return
     }
 
-    const ext = path.extname(filePath)
+    const realFilePath = fs.realpathSync(filePath)
+    if (!realFilePath.startsWith(resolvedRoot + path.sep) && realFilePath !== indexHtml) {
+      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' })
+      res.end('Forbidden')
+      return
+    }
+
+    const ext = path.extname(realFilePath)
     res.writeHead(200, { 'content-type': MIME_TYPES[ext] ?? 'application/octet-stream' })
-    fs.createReadStream(filePath).pipe(res)
+    const stream = fs.createReadStream(realFilePath)
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+      }
+      res.end('Internal Server Error')
+    })
+    stream.pipe(res)
   })
 
   return new Promise((resolve, reject) => {

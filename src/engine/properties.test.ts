@@ -60,31 +60,39 @@ describe('Property-based domain invariants', () => {
   })
 
   it('keeps State Pension entitlement within [0, 1] and monotonic in paid and credited years', () => {
+    const minPaidYears = rules2027.statePension.minimumPaidContributions / 52
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 50 }),
         fc.integer({ min: 0, max: 30 }),
         fc.integer({ min: 0, max: 20 }),
-        (paidYears, creditedYears, extraPaid) => {
+        fc.integer({ min: 0, max: 20 }),
+        (paidYears, creditedYears, extraPaid, extraCredited) => {
           const base = statePensionEntitlement(rules2027, { paidYears, creditedYears })
-          const more = statePensionEntitlement(rules2027, {
+          const morePaid = statePensionEntitlement(rules2027, {
             paidYears: paidYears + extraPaid,
             creditedYears,
           })
+          const moreCredited = statePensionEntitlement(rules2027, {
+            paidYears,
+            creditedYears: creditedYears + extraCredited,
+          })
           expect(base).toBeGreaterThanOrEqual(0)
           expect(base).toBeLessThanOrEqual(1)
-          expect(more).toBeGreaterThanOrEqual(base)
-          if (paidYears < 10) expect(base).toBe(0)
+          expect(morePaid).toBeGreaterThanOrEqual(base)
+          expect(moreCredited).toBeGreaterThanOrEqual(base)
+          if (paidYears < minPaidYears) expect(base).toBe(0)
         },
       ),
     )
   })
 
   it('keeps annual State Pension non-negative, zero before claim age, and monotonic in deferral', () => {
+    const { pensionAge, latestClaimAge } = rules2027.statePension
     fc.assert(
       fc.property(
         fc.integer({ min: 60, max: 95 }),
-        fc.integer({ min: 66, max: 70 }),
+        fc.integer({ min: pensionAge, max: latestClaimAge }),
         fc.double({ min: 0, max: 1, noNaN: true, noDefaultInfinity: true }),
         fc.boolean(),
         (age, claimAge, entitlement, livingAlone) => {
@@ -100,7 +108,7 @@ describe('Property-based domain invariants', () => {
           if (age < claimAge || entitlement <= 0) {
             expect(annual).toBe(0)
           }
-          if (age >= 70 && claimAge < 70 && entitlement > 0) {
+          if (age >= latestClaimAge && claimAge < latestClaimAge && entitlement > 0) {
             const deferred = statePensionAnnual(rules2027, {
               age,
               claimAge: claimAge + 1,

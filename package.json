@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --exclude '**/*.test.tsx' && vitest run --environment jsdom .test.tsx",
-    "test:watch": "vitest",
+    "test:watch": "vitest --exclude '**/*.test.tsx'",
+    "test:watch:ui": "vitest --environment jsdom .test.tsx",
     "check": "npm run typecheck && npm run lint && npm run test",
     "verify:runtime": "tsx scripts/verify-runtime.ts",
     "e2e": "playwright test"

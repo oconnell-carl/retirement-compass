@@ -10,7 +10,7 @@ function collectSourceFiles(dirs: string[]): string[] {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) {
         results.push(...collectSourceFiles([full]))
-      } else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name)) {
+      } else if (entry.isFile() && /\.(ts|tsx|mjs)$/.test(entry.name)) {
         results.push(full)
       }
     }
@@ -19,13 +19,22 @@ function collectSourceFiles(dirs: string[]): string[] {
 }
 
 describe('Lint and type suppression ban invariants', () => {
-  it('forbids ESLint, oxlint, and TypeScript suppression directives across src/, e2e/, and scripts/', () => {
+  it('forbids ESLint, oxlint, and TypeScript suppression directives across src/, e2e/, scripts/, and config files', () => {
     const repoRoot = path.resolve(import.meta.dirname, '../..')
-    const files = collectSourceFiles([
-      path.join(repoRoot, 'src'),
-      path.join(repoRoot, 'e2e'),
-      path.join(repoRoot, 'scripts'),
-    ])
+    const configFiles = [
+      path.join(repoRoot, 'eslint.config.mjs'),
+      path.join(repoRoot, 'vite.config.ts'),
+      path.join(repoRoot, 'playwright.config.ts'),
+    ].filter((file) => fs.existsSync(file))
+    const files = [
+      ...collectSourceFiles([
+        path.join(repoRoot, 'src'),
+        path.join(repoRoot, 'e2e'),
+        path.join(repoRoot, 'scripts'),
+        path.join(repoRoot, 'eslint-rules'),
+      ]),
+      ...configFiles,
+    ]
     const bannedPatterns = [
       new RegExp(['eslint', 'disable'].join('-')),
       new RegExp(['oxlint', 'disable'].join('-')),
