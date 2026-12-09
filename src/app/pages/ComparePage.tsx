@@ -26,17 +26,14 @@ export function ComparePage() {
     const others = scenarios.filter((s) => s.id !== activeId).map((s) => s.id)
     return [activeId, ...others].slice(0, MAX)
   })
-  // Drop any scenario deleted since it was picked.
   const chosen = selection.filter((id) => scenarios.some((s) => s.id === id))
 
   const picked = chosen.map((id) => scenarios.find((s) => s.id === id))
-  // A fixed number of hooks: one per comparison slot.
   const r0 = useScenarioResult(picked[0])
   const r1 = useScenarioResult(picked[1])
   const r2 = useScenarioResult(picked[2])
   const results = [r0, r1, r2].filter((r): r is NonNullable<typeof r0> => r !== null)
 
-  // Each scenario keeps the colour of its place in the saved list; clashes take a free slot.
   const colorOf = new Map<string, string>()
   for (const r of results) {
     const preferred = SCENARIO_COLORS[scenarios.indexOf(r.scenario) % SCENARIO_COLORS.length]!

@@ -1,8 +1,3 @@
-/**
- * Where retirement spending money comes from each year, after tax, per month in today's
- * money. Stacked by source, with the spending target as a line.
- */
-
 import { useState, type KeyboardEvent } from 'react'
 import { scaleBand, scaleLinear } from 'd3-scale'
 import type { IncomeSources, Projection } from '@/engine/projection'
@@ -178,7 +173,6 @@ export function IncomeChart({
                 const h = Math.max(0, y0 - y1 - (k > 0 ? GAP : 0))
                 const yTop = y1
                 const r = top ? Math.min(4, h, barWidth / 2) : 0
-                // Square at the baseline, rounded at the data end.
                 const d = `M${left},${yTop + h}V${yTop + r}${r ? `Q${left},${yTop} ${left + r},${yTop}` : ''}H${left + barWidth - r}${r ? `Q${left + barWidth},${yTop} ${left + barWidth},${yTop + r}` : ''}V${yTop + h}Z`
                 return <path key={s.key} d={d} fill={s.color} />
               })}

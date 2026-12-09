@@ -48,14 +48,23 @@ wrong: say that there is no production instead.
 ## Commands
 
 - `npm run dev`: dev server on port 5173
-- `npm run check`: typecheck, lint (oxlint) and unit tests (Vitest). Run before every commit.
+- `npm run check`: typecheck, lint (`oxlint && eslint .`) and unit tests (Vitest, including suppression invariants and `fast-check` property tests). Run before every commit.
+- `npm run verify:runtime`: ephemeral `127.0.0.1` smoke check of `dist/` bundle/assets, SPA routing, and traversal rejection
 - `npm run e2e`: Playwright tests and axe accessibility audits, desktop and mobile, light and dark
 - `npm run format`: Prettier
 
 ## Architecture rules
 
 - `src/engine` and `src/jurisdictions` must not import React, zustand, Radix or anything in
-  `src/app`. Lint enforces this.
+  `src/app`. Both `oxlint` and ESLint (`cstack/no-cross-layer-imports`) enforce this.
+- Direct `useEffect` and raw imperative timers (`setTimeout`, `setInterval`, `requestAnimationFrame`,
+  `requestIdleCallback`) are forbidden in product components and engine modules. Confine lifecycle
+  effects and timers to dedicated hooks in `src/app/hooks/`.
+- Zero comments and zero lint/type suppressions (`eslint-disable`, `oxlint-disable`, `@ts-ignore`,
+  `@ts-expect-error`, `@ts-nocheck`, explicit `any`) across `src/`, `e2e/`, and `scripts/`. Enforced
+  by ESLint (`cstack/no-comments`) and `src/test/invariants.suppression.test.ts`. Put non-obvious
+  external constraints and statutory citations in `docs/decisions.md`.
+- Keep `docs/feature-map.md` updated when adding or renaming routes, landmarks, or verification flows.
 - Irish figures live only in `src/jurisdictions/ie/rules.ts`. Never hardcode a tax band, rate or
   threshold anywhere else; read it from the rules for the year.
 - The engine works in nominal euros inside the yearly loop and reports today's money (divide by
@@ -70,7 +79,7 @@ wrong: say that there is no production instead.
 ## Rules changes
 
 Follow docs/updating-rules.md. Every rule change needs a test against a published worked example
-where one exists. Cite the source in a comment next to the figure.
+where one exists. Record the source and verification date in `docs/decisions.md`.
 
 ## Design
 

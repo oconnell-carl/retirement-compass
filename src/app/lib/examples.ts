@@ -1,7 +1,6 @@
 import { emptyPlan, newPension, newPerson } from '@/engine/factories'
 import type { Plan } from '@/engine/types'
 
-/** A fictional couple for "Try an example". */
 export function examplePlan(startYear: number): Plan {
   const plan = emptyPlan(startYear)
   plan.household.married = true

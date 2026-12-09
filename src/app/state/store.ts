@@ -1,8 +1,3 @@
-/**
- * App state: the user's plans (scenarios), which one is open, wizard progress and theme.
- * Everything is kept in this browser's local storage and nowhere else.
- */
-
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { emptyPlan, newId } from '@/engine/factories'
@@ -42,10 +37,6 @@ interface AppState {
 
 export const currentYear = () => new Date().getFullYear()
 
-/**
- * A plan always projects from the current year. Ages follow from birth years; pot values stay
- * as last entered, so the plan page asks for fresh figures once they are six months old.
- */
 export function rollForward(plan: Plan, year = currentYear()): Plan {
   return plan.startYear >= year ? plan : { ...plan, startYear: year }
 }
@@ -133,7 +124,6 @@ export const useAppStore = create<AppState>()(
         wizardDone: state.wizardDone,
         theme: state.theme,
       }),
-      // Drop any saved plan that no longer validates, rather than crash on it.
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<AppState>
         const scenarios = (saved.scenarios ?? [])

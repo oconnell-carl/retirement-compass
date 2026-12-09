@@ -1,5 +1,3 @@
-/** Builders for plans, people and pensions with sensible starting values. */
-
 import { DEFAULT_RISK_PROFILES } from './returns'
 import type {
   Assumptions,

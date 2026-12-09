@@ -14,7 +14,6 @@ export interface Step {
   Editor: ComponentType
 }
 
-/** The plan sections, in wizard order. The edit drawer uses the same list as tabs. */
 export const STEPS: Step[] = [
   {
     slug: 'you',

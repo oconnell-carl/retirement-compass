@@ -1,5 +1,3 @@
-/** Small seeded random number generators, so simulations are repeatable. */
-
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -11,7 +9,6 @@ export function mulberry32(seed: number): () => number {
   }
 }
 
-/** Standard normal draws using the Box-Muller transform. */
 export function normalGenerator(uniform: () => number): () => number {
   let spare: number | null = null
   return () => {

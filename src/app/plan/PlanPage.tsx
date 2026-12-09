@@ -37,7 +37,6 @@ export function PlanPage() {
   const exploring = hasChanges(whatIf)
   const shown = useMemo(() => applyWhatIf(plan, whatIf), [plan, whatIf])
   const analysis = usePlanAnalysis(shown)
-  // Suggestions come from the saved plan, so they hold still while the sliders move.
   const saved = usePlanAnalysis(plan, { enabled: exploring })
   const base = exploring ? saved : analysis
 

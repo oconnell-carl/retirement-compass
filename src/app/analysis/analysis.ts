@@ -4,11 +4,8 @@ import type { Plan } from '@/engine/types'
 import { ireland } from '@/jurisdictions/ie'
 
 export interface SolverResults {
-  /** Highest yearly spending the plan can fund, today's money. */
   sustainableSpending: number
-  /** Years to move retirement (negative is earlier), or null if no change up to 15 years works. */
   retirementAgeChange: number | null
-  /** Extra monthly pension saving needed, or null if no amount is enough. */
   extraSavingNeeded: number | null
 }
 

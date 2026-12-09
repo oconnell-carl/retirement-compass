@@ -1,5 +1,3 @@
-/** The handful of facts the plan page leads with, derived from a projection. */
-
 import type { Projection } from '@/engine/projection'
 import type { Person, Plan } from '@/engine/types'
 import { survivalProbability } from '@/jurisdictions/ie/lifeExpectancy'
@@ -8,15 +6,12 @@ import { dbStartAge } from '@/engine/projection'
 export interface PlanFacts {
   success: boolean
   endYear: number
-  /** The person whose plan-to age ends the plan. */
   endPerson: Person
   shortfall: { year: number; person: Person; age: number; yearsEarly: number } | null
   endWealthReal: number
   retirementYear: number | null
   wealthAtRetirementReal: number
-  /** Share of spending covered by State Pension and DB pensions once they have all started. */
   guaranteed: { share: number; year: number; person: Person } | null
-  /** Chance that at least one person is alive at their plan-to age. */
   survival: number
 }
 
@@ -36,7 +31,6 @@ export function planFacts(plan: Plan, projection: Projection): PlanFacts {
     shortfall = { year, person, age: year - person.birthYear, yearsEarly: endYear - year + 1 }
   }
 
-  // The year every State Pension and defined benefit pension has started.
   const starts: number[] = []
   for (const p of people) {
     if (p.statePension.entitlement === 'own')

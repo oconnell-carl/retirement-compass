@@ -1,8 +1,3 @@
-/**
- * Validation for plans that arrive from outside the running app: browser storage and shared
- * links. Anything that fails is rejected rather than half-loaded.
- */
-
 import { z } from 'zod'
 import type { Plan } from '@/engine/types'
 

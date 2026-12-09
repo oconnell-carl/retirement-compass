@@ -1,10 +1,3 @@
-/**
- * Irish income tax, USC and PRSI for a household in one tax year.
- *
- * Income tax is assessed jointly for married couples and civil partners, otherwise per person.
- * USC and PRSI are always per person. State Pension is liable to income tax only.
- */
-
 import type {
   HouseholdTaxInput,
   HouseholdTaxResult,
@@ -22,19 +15,16 @@ export function prsiRate(year: number): number {
   return PRSI_RATE_BY_YEAR[key] ?? 0
 }
 
-/** Income liable to income tax, after pension contribution relief. */
 export function taxableIncome(p: PersonTaxInput): number {
   const earnings = p.employment + p.selfEmployment
   const relief = Math.min(p.relievableContributions, earnings)
   return earnings - relief + p.occupationalPension + p.drawdown + p.statePension + p.lumpSumExcess
 }
 
-/** Income taxed under PAYE, which earns the employee tax credit. */
 function payeIncome(p: PersonTaxInput): number {
   return p.employment + p.occupationalPension + p.drawdown + p.statePension
 }
 
-/** Income liable to USC. DSP payments are exempt and pension contributions are not relieved. */
 export function uscIncome(p: PersonTaxInput): number {
   return p.employment + p.selfEmployment + p.occupationalPension + p.drawdown + p.lumpSumExcess
 }
@@ -51,7 +41,6 @@ function taxOnBands(income: number, bands: readonly UscBand[]): number {
   return tax
 }
 
-/** Income tax for one assessment unit: a single person, or a jointly assessed couple. */
 function unitIncomeTax(rules: IeRules, people: PersonTaxInput[], joint: boolean, widowed: boolean) {
   const it = rules.incomeTax
   const taxable = people.map(taxableIncome)
@@ -79,7 +68,6 @@ function unitIncomeTax(rules: IeRules, people: PersonTaxInput[], joint: boolean,
       it.credits.earnedIncome,
       it.employeeCreditMaxShareOfIncome * p.selfEmployment,
     )
-    // The employee and earned income credits together cannot exceed the employee credit.
     credits += Math.min(it.credits.employee, employee + earned)
   }
   const oldest = Math.max(...people.map((p) => p.age))
@@ -87,7 +75,6 @@ function unitIncomeTax(rules: IeRules, people: PersonTaxInput[], joint: boolean,
 
   const normal = Math.max(0, grossTax - credits)
 
-  // Exemption and marginal relief for people 65 and over (the elder spouse's age counts).
   if (oldest >= it.exemption.fromAge) {
     const limit = joint ? it.exemption.married : it.exemption.single
     if (total <= limit) return 0
@@ -113,15 +100,12 @@ function usc(rules: IeRules, p: PersonTaxInput): number {
 function prsi(rules: IeRules, p: PersonTaxInput): number {
   const rate = prsiRate(rules.year)
   const { prsi: r } = rules
-  // Since 2024 people born from 1958 pay PRSI on earnings until they claim State Pension
-  // (Contributory) or reach 70.
   const liableOnEarnings =
     p.age < rules.statePension.pensionAge || (p.age < r.upperAge && !p.receivingStatePension)
 
   let total = 0
   if (liableOnEarnings && p.employment > r.weeklyThreshold * 52) total += rate * p.employment
 
-  // Class S covers self-employment and, under 66, ARF and vested PRSA withdrawals.
   const selfEmployment = liableOnEarnings ? p.selfEmployment : 0
   const classS = selfEmployment + (p.age < r.arfPrsiUntilAge ? p.drawdown : 0)
   if (classS >= r.selfEmployed.annualThreshold) {
@@ -146,7 +130,6 @@ export function householdTax(rules: IeRules, input: HouseholdTaxInput): Househol
   const { people } = input
   const joint = input.assessment === 'joint' && people.length === 2
 
-  // Joint income tax is shared out in proportion to each person's taxable income, for display.
   const incomeTax: number[] = []
   if (joint) {
     const tax = unitIncomeTax(rules, people, true, false)
@@ -185,11 +168,9 @@ export function standardRateHeadroom(
     const lo = lowerIsA ? a : b
     const hi = lowerIsA ? b : a
     if (lo >= band.marriedSecondIncomeMax) {
-      // The full joint band is in play and either spouse can use what is left of it.
       const total = Math.max(0, band.marriedOneIncome + band.marriedSecondIncomeMax - lo - hi)
       return { perPerson: [total, total], total }
     }
-    // The lower earner's extra band grows euro for euro with their income up to the cap.
     const roomLo = band.marriedSecondIncomeMax - lo
     const roomHi = Math.max(0, band.marriedOneIncome - hi)
     return {

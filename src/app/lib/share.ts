@@ -1,8 +1,3 @@
-/**
- * Share links carry the whole plan in the URL fragment (after #). Browsers never send the
- * fragment to a server, so a shared plan does not appear in hosting logs.
- */
-
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import type { Plan } from '@/engine/types'
 import { parsePlan } from './schema'

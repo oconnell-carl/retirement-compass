@@ -8,7 +8,6 @@ import type { DefinedBenefitPension, PersonalPension, Plan, RiskProfileId } from
 
 const START = 2027
 
-/** A plan with no inflation and no investment returns, so results are simple arithmetic. */
 function flatPlan(edit: (plan: Plan) => void): Plan {
   const plan = emptyPlan(START)
   plan.assumptions.inflation = 0
@@ -74,7 +73,6 @@ describe('projection basics', () => {
     const at65 = result.years.find((y) => y.year === START + 25)!
     expect(at65.lumpSums).toBeCloseTo(75_000, 6)
     expect(at65.lumpSumTax).toBe(0)
-    // 225,000 into the ARF, less the 4% minimum withdrawal once 61 for the whole year.
     expect(at65.people[0]!.drawdown).toBeCloseTo(9_000, 6)
   })
 
@@ -87,7 +85,6 @@ describe('projection basics', () => {
     })
     const summary = project(plan, ireland).contributions[0]!
     expect(summary.own).toBeCloseTo(6_000, 6)
-    // Earnings of 70,000 put the whole contribution in the 40% band.
     expect(summary.taxRelief).toBeCloseTo(2_400, 6)
   })
 
@@ -129,7 +126,6 @@ describe('retirement income', () => {
       p.spending.annual = 10_000
     })
     const year = project(plan, ireland).years[0]!
-    // Living alone increase applies to a single person.
     expect(year.people[0]!.statePension).toBeCloseTo((309.3 + 25) * 52, 6)
   })
 
@@ -179,7 +175,6 @@ describe('retirement income', () => {
     })
     const year = project(plan, ireland).years[0]!
     const sp = year.people[0]!.statePension
-    // ARF draw fills the single band (46,500) after the State Pension.
     expect(year.people[0]!.drawdown).toBeCloseTo(46_500 - sp, 0)
     expect(year.gross.savings).toBeGreaterThan(0)
     expect(year.spent).toBeCloseTo(60_000, 0)

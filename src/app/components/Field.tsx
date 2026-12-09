@@ -10,7 +10,6 @@ export function Field({
 }: {
   label: ReactNode
   hint?: ReactNode
-  /** Short extra on the label line, such as a unit or the current value. */
   aside?: ReactNode
   children: ReactNode
 }) {
@@ -37,7 +36,6 @@ export function Field({
   )
 }
 
-/** A labelled group of fields, such as one person's details. */
 export function FieldGroup({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
     <fieldset className={styles.group}>

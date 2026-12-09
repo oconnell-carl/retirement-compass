@@ -13,13 +13,11 @@ export function isCouple(plan: Plan): boolean {
   return plan.household.people.length === 2
 }
 
-/** "You" or the person's first name. */
 export function nameOf(person: Person): string {
   const name = person.name.trim()
   return name && name !== DEFAULT_NAMES[person.id] ? name : DEFAULT_NAMES[person.id]
 }
 
-/** "your" or "Aoife's". */
 export function possessive(person: Person): string {
   const name = nameOf(person)
   if (name === 'You') return 'your'
@@ -31,7 +29,6 @@ export function personById(plan: Plan, id: PersonId): Person | undefined {
   return plan.household.people.find((p) => p.id === id)
 }
 
-/** Household take-home pay this year after income tax, USC, PRSI and pension contributions. */
 export function takeHomeNow(plan: Plan): number {
   const rules = ireland.rulesForYear(plan.startYear, indexationOf(plan))
   const working = plan.household.people.filter((p) => p.work.kind !== 'notWorking')

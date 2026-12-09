@@ -5,17 +5,13 @@ import styles from './NumberInput.module.css'
 type Unit = 'euro' | 'percent' | 'years' | 'plain'
 
 interface NumberInputProps {
-  /** null shows an empty field (with the placeholder). */
   value: number | null
   onChange: (value: number) => void
-  /** Called when the field is cleared. Without it, clearing leaves the last value. */
   onClear?: () => void
   unit?: Unit
   min?: number
   max?: number
-  /** Decimal places shown and accepted (percent is in percentage points). */
   decimals?: number
-  /** Text after the number, such as "a month". */
   suffix?: string
   placeholder?: string
   width?: 'short' | 'full'
@@ -31,10 +27,6 @@ const display = (value: number | null, unit: Unit, decimals: number) => {
   }).format(Number(shown.toFixed(decimals)))
 }
 
-/**
- * Text input for numbers that shows grouping (€62,000) and accepts what people type
- * ("62k", "62,000", "4.5"). The value is committed on every valid keystroke and tidied on blur.
- */
 export function NumberInput({
   value,
   onChange,
@@ -48,7 +40,6 @@ export function NumberInput({
   width = 'full',
 }: NumberInputProps) {
   const { inputId, hintId } = useFieldIds()
-  // While editing, show exactly what was typed; otherwise show the tidied value.
   const [draft, setDraft] = useState<string | null>(null)
   const text = draft ?? display(value, unit, decimals)
 

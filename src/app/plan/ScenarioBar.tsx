@@ -5,6 +5,7 @@ import { Button } from '@/app/components/Button'
 import { Select, TextInput } from '@/app/components/Controls'
 import { Field } from '@/app/components/Field'
 import { Icon } from '@/app/components/Icon'
+import { useTransientValue } from '@/app/hooks/useTransientValue'
 import { shareUrl } from '@/app/lib/share'
 import { useActiveScenario, useAppStore } from '@/app/state/store'
 import controls from '@/app/components/Controls.module.css'
@@ -18,13 +19,8 @@ export function ScenarioBar({ onEdit }: { onEdit: () => void }) {
   const renameScenario = useAppStore((s) => s.renameScenario)
   const deleteScenario = useAppStore((s) => s.deleteScenario)
   const active = useActiveScenario()
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, flash] = useTransientValue<string>(4000)
   const [newName, setNewName] = useState('')
-
-  const flash = (message: string) => {
-    setStatus(message)
-    setTimeout(() => setStatus(null), 4000)
-  }
 
   const share = async () => {
     const url = shareUrl(active.plan)

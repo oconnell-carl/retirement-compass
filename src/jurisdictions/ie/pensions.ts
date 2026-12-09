@@ -1,10 +1,7 @@
-/** Irish rules for private pensions: relief, access ages, lump sums, ARFs and auto-enrolment. */
-
 import type { AutoEnrolmentRates, LumpSumTaxResult } from '@/engine/jurisdiction'
 import type { PensionType, PersonalProduct } from '@/engine/types'
 import { AUTO_ENROLMENT_PHASES, type IeRules } from './rules'
 
-/** Most a person can pay into pensions with income tax relief this year. */
 export function contributionReliefLimit(rules: IeRules, age: number, earnings: number): number {
   const { reliefAgeBands, reliefEarningsCap } = rules.pensions
   let share = 0
@@ -37,10 +34,6 @@ function overlap(start: number, end: number, bandStart: number, bandEnd: number)
   return Math.max(0, Math.min(end, bandEnd) - Math.max(start, bandStart))
 }
 
-/**
- * Lump sums are taxed on a lifetime basis: the first €200,000 is tax-free, the next €300,000
- * is taxed at 20% and anything above €500,000 is taxed as income at the marginal rate.
- */
 export function lumpSumTax(
   rules: IeRules,
   lumpSum: number,
@@ -60,17 +53,12 @@ export function lumpSumTax(
   }
 }
 
-/**
- * The imputed distribution: Revenue taxes ARFs and vested PRSAs as if at least this share is
- * withdrawn each year, so in practice it is a minimum withdrawal.
- */
 export function minimumDrawdownRate(
   rules: IeRules,
   ageAtYearEnd: number,
   totalDrawdownFunds: number,
 ): number {
   const r = rules.pensions.imputedDistribution
-  // "Aged 60 for the whole tax year" means 60 on 1 January, so 61 by the end of the year.
   const ageAtYearStart = ageAtYearEnd - 1
   if (ageAtYearStart < r.fromWholeYearAge) return 0
   if (totalDrawdownFunds > r.largeFundThreshold) return r.largeFundRate
@@ -84,11 +72,6 @@ export function dbValuationFactor(rules: IeRules, age: number): number {
   return factors[clamped] ?? 20
 }
 
-/**
- * Single Public Service Pension Scheme (2012 Act s19): each year adds 0.58% of pay up to 3.74
- * times the yearly State Pension (Contributory), 1.25% of pay above that, and a lump sum of
- * 3.75% of pay. Built-up amounts rise with CPI.
- */
 export function careerAverageAccrual(rules: IeRules, pay: number) {
   const threshold = 3.74 * rules.statePension.contributoryWeekly * 52
   return {
@@ -97,12 +80,6 @@ export function careerAverageAccrual(rules: IeRules, pay: number) {
   }
 }
 
-/**
- * Public servants who joined from April 1995 have pensions co-ordinated with the State
- * Pension: 1/80th of (pay less twice the yearly State Pension) per year of service. The
- * Local Government scheme states it this way; the teachers' 1/200th-plus-1/80th wording
- * works out the same.
- */
 export function dbCoordinationOffset(rules: IeRules): number {
   return 2 * rules.statePension.contributoryWeekly * 52
 }
@@ -117,7 +94,6 @@ export function autoEnrolmentRates(year: number): AutoEnrolmentRates {
   return rates
 }
 
-/** Whether a person would be automatically enrolled (they can opt in from 18 otherwise). */
 export function autoEnrolmentEligible(rules: IeRules, age: number, salary: number): boolean {
   const ae = rules.autoEnrolment
   return age >= ae.minAge && age < ae.maxEnrolmentAge && salary >= ae.earningsThreshold
