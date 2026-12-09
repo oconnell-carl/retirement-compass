@@ -1,9 +1,3 @@
-// CSO Irish Life Tables No. 17 (2015-2017, centred on 2016), Tables 1 and 2.
-// qx is the probability of dying between exact age x and x+1. Index = age, 0 to 105.
-// Source: https://www.cso.ie/en/releasesandpublications/er/ilt/irishlifetablesno172015-2017/
-// Published 7 July 2020, amended 9 November 2020. Values rounded to 8 significant figures.
-// Generated from the CSO xlsx files; do not edit by hand.
-
 export const LIFE_TABLE_BASE_YEAR = 2016
 
 export const QX_MALE: readonly number[] = [

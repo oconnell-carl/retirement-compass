@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useLocation, useParams } from 'wouter'
+import { useMemo, useRef } from 'react'
+import { Redirect, useLocation, useParams } from 'wouter'
 import { project } from '@/engine/projection'
 import { ireland } from '@/jurisdictions/ie'
 import { Button } from '@/app/components/Button'
 import { Icon } from '@/app/components/Icon'
+import { useWizardStepSync } from '@/app/hooks/useWizardStepSync'
 import { nameOf } from '@/app/lib/planHelpers'
 import { useAppStore, usePlan } from '@/app/state/store'
 import { STEPS } from './steps'
@@ -42,14 +43,11 @@ export function WizardPage() {
   const index = fromUrl >= 0 ? fromUrl : savedStep
   const step = STEPS[index]!
 
-  useEffect(() => {
-    if (fromUrl < 0) navigate(`/start/${STEPS[savedStep]!.slug}`, { replace: true })
-  }, [fromUrl, savedStep, navigate])
+  useWizardStepSync(index, setWizardStep, headingRef)
 
-  useEffect(() => {
-    setWizardStep(index)
-    headingRef.current?.focus()
-  }, [index, setWizardStep])
+  if (fromUrl < 0) {
+    return <Redirect to={`/start/${STEPS[savedStep]!.slug}`} replace />
+  }
 
   const go = (i: number) => navigate(`/start/${STEPS[i]!.slug}`)
   const finish = () => {

@@ -2,10 +2,8 @@ import { newId } from '@/engine/factories'
 import { shiftRetirement, withExtraSaving } from '@/engine/solvers'
 import type { Plan } from '@/engine/types'
 
-/** Temporary changes layered over the saved plan while someone explores options. */
 export interface WhatIf {
   retirementShift: number
-  /** Yearly spending, or null to keep the plan's. */
   spending: number | null
   extraMonthly: number
 }
@@ -16,10 +14,6 @@ export function hasChanges(w: WhatIf): boolean {
   return w.retirementShift !== 0 || w.spending !== null || w.extraMonthly > 0
 }
 
-/**
- * The plan with the changes applied. With `keep`, the extra saving becomes a normal PRSA
- * the user can edit, instead of the solver's placeholder.
- */
 export function applyWhatIf(plan: Plan, w: WhatIf, keep = false): Plan {
   if (!hasChanges(w)) return plan
   let next = shiftRetirement(plan, w.retirementShift)

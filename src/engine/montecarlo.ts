@@ -1,8 +1,3 @@
-/**
- * Monte Carlo simulation: the same projection run many times with random market returns.
- * Inflation, tax and State Pension follow the plan's assumptions in every run.
- */
-
 import type { Jurisdiction } from './jurisdiction'
 import { project, projectionYears, rulesByYear } from './projection'
 import { mulberry32, normalGenerator } from './random'
@@ -19,11 +14,8 @@ export interface WealthBand {
 
 export interface SimulationSummary {
   runs: number
-  /** Share of runs where spending is met every year to the end of the plan. */
   successRate: number
-  /** Pots and savings at the end of each year, today's money. */
   bands: WealthBand[]
-  /** Year spending first falls short, at the 10th and 50th percentile of failing runs. */
   shortfallYear: { p10: number; p50: number } | null
   medianEndWealth: number
 }

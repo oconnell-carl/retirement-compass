@@ -1,8 +1,3 @@
-/**
- * Goal seeking on the steady (typical returns) projection: the most you could spend, the
- * earliest you could retire, and the extra saving needed to make the plan work.
- */
-
 import type { Jurisdiction } from './jurisdiction'
 import { project, rulesByYear } from './projection'
 import type { PersonalPension, Plan } from './types'
@@ -11,7 +6,6 @@ function succeeds<R>(plan: Plan, j: Jurisdiction<R>, rules?: R[]): boolean {
   return project(plan, j, { detail: false, rules }).summary.success
 }
 
-/** Highest yearly retirement spending (today's money) the plan can fund to the end. */
 export function sustainableSpending<R>(plan: Plan, j: Jurisdiction<R>): number {
   const rules = rulesByYear(plan, j)
   const withSpending = (annual: number): Plan => ({
@@ -30,7 +24,6 @@ export function sustainableSpending<R>(plan: Plan, j: Jurisdiction<R>): number {
   return Math.floor(lo / 50) * 50
 }
 
-/** Move every earner's retirement age by the same number of years. */
 export function shiftRetirement(plan: Plan, years: number): Plan {
   return {
     ...plan,
@@ -43,11 +36,6 @@ export function shiftRetirement(plan: Plan, years: number): Plan {
   }
 }
 
-/**
- * Smallest change in retirement age (negative means earlier) that keeps spending funded, or
- * null if retiring up to 15 years later still falls short. Rules do not depend on retirement
- * age, so they are built once.
- */
 export function retirementAgeChange<R>(plan: Plan, j: Jurisdiction<R>): number | null {
   const rules = rulesByYear(plan, j)
   const earners = plan.household.people.filter((p) => p.work.kind !== 'notWorking')
@@ -67,7 +55,6 @@ export function retirementAgeChange<R>(plan: Plan, j: Jurisdiction<R>): number |
   return null
 }
 
-/** Add a monthly amount to a new PRSA for the first earner. */
 export function withExtraSaving(plan: Plan, monthly: number): Plan {
   const owner = plan.household.people.find((p) => p.work.kind !== 'notWorking')
   if (!owner || monthly <= 0) return plan
@@ -88,10 +75,6 @@ export function withExtraSaving(plan: Plan, monthly: number): Plan {
   return { ...plan, pensions: [...plan.pensions, extra] }
 }
 
-/**
- * Extra monthly pension contribution (today's money, rising with pay) that makes the plan
- * work, 0 if it already does, or null if no amount up to €10,000 a month is enough.
- */
 export function extraSavingNeeded<R>(plan: Plan, j: Jurisdiction<R>): number | null {
   const rules = rulesByYear(plan, j)
   if (succeeds(plan, j, rules)) return 0

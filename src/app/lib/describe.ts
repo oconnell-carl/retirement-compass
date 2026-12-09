@@ -10,7 +10,6 @@ function subject(plan: Plan, id: Milestone['personId']): string {
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** Short label for a waypoint on the lifetime chart. */
 export function milestoneLabel(plan: Plan, m: Milestone): string | null {
   const person = m.personId ? personById(plan, m.personId) : undefined
   const couple = plan.household.people.length === 2
@@ -34,7 +33,6 @@ export function milestoneLabel(plan: Plan, m: Milestone): string | null {
   }
 }
 
-/** Plain sentence for a warning raised by the projection. */
 export function warningText(plan: Plan, w: PlanWarning): string {
   const who = subject(plan, w.personId)
   const pension = plan.pensions.find((p) => p.id === w.pensionId)
@@ -64,7 +62,6 @@ export interface MilestoneItem {
   critical: boolean
 }
 
-/** Milestones grouped by year, with "Both retire" when a couple stop work together. */
 export function milestoneItems(plan: Plan, projection: Projection): MilestoneItem[] {
   const earners = plan.household.people.filter((p) => p.work.kind !== 'notWorking').length
   const byYear = new Map<number, { labels: string[]; retiring: number; critical: boolean }>()

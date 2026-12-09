@@ -1,15 +1,3 @@
-/**
- * Year-by-year projection of a household's pensions, savings, income, tax and spending.
- *
- * Steps are annual. Amounts are nominal inside the loop and converted to today's money for
- * results using the inflation assumption. Contributions and withdrawals are treated as
- * happening mid-year, so they get half a year of growth.
- *
- * Market returns come from one shock per year shared by every pot (a shock of 0 gives the
- * typical return). The steady projection uses no shocks; the Monte Carlo simulation feeds
- * random ones through the same code.
- */
-
 import type {
   HouseholdTaxInput,
   HouseholdTaxResult,
@@ -21,9 +9,7 @@ import type {
 import { autoEnrolmentLifecycleProfile, glidePathProfile, yearReturn } from './returns'
 import type { DcPension, DefinedBenefitPension, Person, PersonId, Plan, RiskProfile } from './types'
 
-/** Shortfalls smaller than this share of the year's spending are treated as rounding. */
 const SHORTFALL_TOLERANCE = 0.005
-/** A non-spouse inheriting an ARF or pension pot: taxed as the deceased's income, roughly 40%. */
 const NON_SPOUSE_INHERITANCE_SHARE = 0.6
 
 const zeros = (length: number): number[] => Array.from({ length }, () => 0)
@@ -59,7 +45,6 @@ export interface IncomeSources {
 
 export interface YearRow {
   year: number
-  /** Divide a nominal amount by this to get today's money. */
   deflator: number
   phase: Phase
   people: PersonYear[]
@@ -67,7 +52,6 @@ export interface YearRow {
   spent: number
   shortfall: number
   gross: IncomeSources
-  /** Spending money by source after tax. Tax is shared across taxable sources pro rata. */
   net: IncomeSources
   tax: number
   lumpSums: number
@@ -124,13 +108,10 @@ export interface ContributionSummary {
 }
 
 export interface ProjectionSummary {
-  /** Spending is met every year to the end of the plan. */
   success: boolean
   firstShortfallYear: number | null
-  /** Unmet spending over the whole plan, today's money. */
   shortfallReal: number
   spendingStartYear: number | null
-  /** Pension pots and savings when spending starts, today's money. */
   wealthAtSpendingStartReal: number
   endWealthReal: number
   lifetimeTaxReal: number
@@ -139,7 +120,6 @@ export interface ProjectionSummary {
 export interface Projection {
   startYear: number
   years: YearRow[]
-  /** Pots and savings at the end of each year, today's money. */
   wealthReal: number[]
   shortfallReal: number[]
   milestones: Milestone[]
@@ -149,11 +129,8 @@ export interface Projection {
 }
 
 export interface ProjectOptions<R> {
-  /** One standard normal shock per year. Missing or zero means typical returns. */
   shocks?: ArrayLike<number>
-  /** Record full year rows (off for Monte Carlo runs). */
   detail?: boolean
-  /** Rules per projection year, from `rulesByYear`, to avoid rebuilding them for every run. */
   rules?: R[]
 }
 
@@ -214,7 +191,6 @@ export function rulesByYear<R>(plan: Plan, jurisdiction: Jurisdiction<R>): R[] {
   )
 }
 
-/** Age at which a DC pot is drawn, after applying access rules. */
 export function dcDrawAge<R>(
   pension: DcPension,
   owner: Person,
@@ -237,10 +213,6 @@ export function dbStartAge(pension: DefinedBenefitPension, owner: Person): numbe
   return pension.startAge ?? Math.max(pension.normalPensionAge, owner.retirementAge)
 }
 
-/**
- * Smallest extra gross amount whose net value reaches `target`, up to `cap`. The net value
- * is piecewise linear in the gross amount, so regula falsi converges in a few steps.
- */
 function solveGross(target: number, cap: number, gain: (gross: number) => number): number {
   if (target <= 0 || cap <= 0) return 0
   const atCap = gain(cap)
@@ -249,9 +221,8 @@ function solveGross(target: number, cap: number, gain: (gross: number) => number
   let fLo = 0
   let hi = cap
   let fHi = atCap
-  let x = cap
   for (let k = 0; k < 12; k++) {
-    x = lo + ((target - fLo) * (hi - lo)) / (fHi - fLo)
+    const x = lo + ((target - fLo) * (hi - lo)) / (fHi - fLo)
     const fx = gain(x)
     if (Math.abs(fx - target) < 0.5) return x
     if (fx < target) {
@@ -353,7 +324,6 @@ export function project<R>(
     const shock = shocks ? (shocks[i] ?? 0) : 0
     const ageOf = (s: PersonState) => year - s.person.birthYear
 
-    // Deaths happen at the end of the year a person reaches their plan-to age.
     for (const s of people) {
       if (!s.alive || ageOf(s) <= s.person.planToAge) continue
       s.alive = false
@@ -397,7 +367,6 @@ export function project<R>(
       if (ageOf(s) === s.person.retirementAge) milestone(year, 'retire', s.person.id)
     }
 
-    // Per-person figures for the year, indexed like `people`.
     const k = people.length
     const earnings = zeros(k)
     const selfEmployment = zeros(k)
@@ -418,7 +387,6 @@ export function project<R>(
     let lumpSumTax = 0
     let cet = 0
 
-    // Pay.
     for (const s of alive) {
       const p = s.person
       const age = ageOf(s)
@@ -434,7 +402,6 @@ export function project<R>(
       }
     }
 
-    // One-off events.
     const topUps = new Map<string, number>()
     for (const e of plan.events) {
       if (e.year !== year) continue
@@ -444,7 +411,6 @@ export function project<R>(
       else if (e.pensionId) topUps.set(e.pensionId, (topUps.get(e.pensionId) ?? 0) + amount)
     }
 
-    // Contributions into pots that are still building up.
     const dcContrib = new Map<DcState, number>()
     for (const dc of dcs) {
       if (dc.vested || !dc.owner.alive) continue
@@ -479,12 +445,10 @@ export function project<R>(
       ownContrib[s.index]! += own
       employerContrib[s.index]! += employer
       stateContrib[s.index]! += state
-      // Auto-enrolment gets a State top-up instead of tax relief.
       if (dc.pension.type !== 'autoEnrolment') relievable[s.index]! += own + topUp
       dcContrib.set(dc, own + employer + state + topUp)
       topUps.delete(dc.pension.id)
     }
-    // Top-ups into pots already being drawn go to savings instead.
     for (const amount of topUps.values()) savingsIn += amount
 
     const reliefLimits = people.map((s) =>
@@ -505,7 +469,6 @@ export function project<R>(
       }
     }
 
-    // Defined benefit: revalue, build up, and start paying.
     for (const db of dbs) {
       const pen = db.pension
       const s = db.owner
@@ -540,7 +503,6 @@ export function project<R>(
       const startAge = dbStartAge(pen, s.person)
       if (ageOf(s) < startAge) continue
       if (i === 0 && ageOf(s) > startAge) {
-        // Already in payment when the plan starts: no lump sum or threshold test now.
         db.lumpSum = 0
         db.startedYear = year
         dbIncome[s.index]! += db.amount
@@ -551,7 +513,6 @@ export function project<R>(
       const reduction = (1 - pen.earlyReductionPerYear) ** early
       let pension = db.amount * reduction
       let lump = db.lumpSum * reduction
-      // Benefit crystallisation against the Standard Fund Threshold.
       const value = pension * j.dbValuationFactor(rules, ageOf(s)) + lump
       const excess = Math.max(0, s.sftUsed + value - j.standardFundThreshold(rules))
       s.sftUsed += value
@@ -593,7 +554,6 @@ export function project<R>(
       milestone(year, 'dbPension', s.person.id, pen.id, db.amount)
     }
 
-    // Defined contribution pots: take the lump sum and move the rest into drawdown.
     for (const dc of dcs) {
       if (dc.vested || !dc.owner.alive) continue
       const s = dc.owner
@@ -661,7 +621,6 @@ export function project<R>(
       milestone(year, 'drawPension', s.person.id, dc.pension.id, value)
     }
 
-    // State Pension.
     for (const s of alive) {
       const sp = s.person.statePension
       const age = ageOf(s)
@@ -697,7 +656,6 @@ export function project<R>(
       })
     }
 
-    // Minimum drawdown from ARFs (the imputed distribution).
     for (const s of alive) {
       if (s.drawdown <= 0) continue
       hadDrawdown = true
@@ -709,7 +667,6 @@ export function project<R>(
       minDraw[s.index] = s.drawdown * rate
     }
 
-    // Tax for the year, with extra drawdown solved for below.
     const assessment: TaxAssessment =
       married && alive.length === 2 ? 'joint' : married && alive.length === 1 ? 'widowed' : 'single'
     const taxPeople: PersonTaxInput[] = alive.map((s) => ({
@@ -732,7 +689,6 @@ export function project<R>(
     }
 
     const baseNet = netWith(extra)
-    // Lump sum excess and auto-enrolment payouts are capital: their after-tax value is saved.
     let capitalNet = 0
     if (capitalIncome.some((x) => x > 0) || lumpExcess.some((x) => x > 0)) {
       const withCapital = baseDraw.slice()
@@ -769,7 +725,6 @@ export function project<R>(
     const minDrawTotal = sum(minDraw)
 
     if (!spendingActive) {
-      // Still working: monthly saving continues and any non-pay income is saved.
       savingsIn += plan.savings.monthly * 12 * deflator
       const gross = taxPeople.reduce((total, t) => total + t.employment + t.selfEmployment, 0)
       const otherGross = sum(statePension) + sum(dbIncome) + minDrawTotal
@@ -784,7 +739,6 @@ export function project<R>(
       const need = spendingTarget + expenses
       let remaining = need - spendable
       if (remaining <= 0) {
-        // Spending is covered. Surplus from a working partner's pay is assumed to be spent.
         const surplus = -remaining
         savingsIn += someoneWorking ? Math.min(surplus, minDrawTotal) : surplus
         spent = need
@@ -792,7 +746,6 @@ export function project<R>(
         const available = alive.map((s) => Math.max(0, s.drawdown - minDraw[s.index]!))
         let currentNet = baseNet
 
-        // 1. Drawdown up to the top of the standard rate band.
         const head = j.standardRateHeadroom(rules, taxInput)
         const caps = available.map((av, m) => Math.min(av, head.perPerson[m] ?? 0))
         const capSum = sum(caps)
@@ -806,13 +759,11 @@ export function project<R>(
           currentNet = next
         }
 
-        // 2. Savings, which are already taxed.
         if (remaining > 0) {
           fromSavings = Math.min(remaining, Math.max(0, savings + savingsIn - savingsOut))
           remaining -= fromSavings
         }
 
-        // 3. More drawdown at the higher rate.
         if (remaining > 0) {
           const left = available.map((av, m) => Math.max(0, av - extra[m]!))
           const leftSum = sum(left)
@@ -835,7 +786,6 @@ export function project<R>(
     const taxResult: HouseholdTaxResult = j.householdTax(rules, taxInput)
     const taxTotal = taxResult.total
 
-    // Growth and withdrawals.
     for (const dc of dcs) {
       if (dc.vested) continue
       const s = dc.owner
@@ -922,7 +872,6 @@ export function project<R>(
         drawdown: sum(draws),
         savings: fromSavings,
       }
-      // Share income tax, USC and PRSI across taxable sources so the parts add up to net income.
       const taxable =
         grossSources.earnings +
         grossSources.statePension +

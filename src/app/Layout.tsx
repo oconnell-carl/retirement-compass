@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Dialog } from 'radix-ui'
 import { Button } from './components/Button'
 import { Icon } from './components/Icon'
 import { Logo } from './components/Logo'
+import {
+  useDocumentTheme,
+  useScrollToTopOnRouteChange,
+  useStripSharedPlanHash,
+} from './hooks/useBrowserSync'
 import { readSharedPlan } from './lib/share'
 import { useAppStore, type Theme } from './state/store'
 import styles from './Layout.module.css'
@@ -40,12 +45,7 @@ function SharedPlanPrompt() {
   const finishWizard = useAppStore((s) => s.finishWizard)
   const [, navigate] = useLocation()
 
-  useEffect(() => {
-    // Take the plan out of the address bar so it is not bookmarked or shared again by accident.
-    if (window.location.hash.includes('plan=')) {
-      history.replaceState(null, '', window.location.pathname + window.location.search)
-    }
-  }, [])
+  useStripSharedPlanHash()
 
   return (
     <Dialog.Root open={shared !== null} onOpenChange={(open) => !open && setShared(null)}>
@@ -87,18 +87,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const scenarioCount = useAppStore((s) => s.scenarios.length)
   const [location] = useLocation()
 
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'system') delete root.dataset.theme
-    else root.dataset.theme = theme
-  }, [theme])
-
-  const lastLocation = useRef(location)
-  useEffect(() => {
-    if (lastLocation.current === location) return
-    lastLocation.current = location
-    window.scrollTo({ top: 0 })
-  }, [location])
+  useDocumentTheme(theme)
+  useScrollToTopOnRouteChange(location)
 
   const nav = [
     wizardDone ? { href: '/plan', label: 'Your plan' } : { href: '/start', label: 'Start a plan' },

@@ -8,7 +8,6 @@ export interface FieldIds {
 
 export const FieldContext = createContext<FieldIds | null>(null)
 
-/** Ids for the control inside the nearest Field, so its label and hint are announced. */
 export function useFieldIds(): FieldIds {
   const ids = useContext(FieldContext)
   const fallback = useId()

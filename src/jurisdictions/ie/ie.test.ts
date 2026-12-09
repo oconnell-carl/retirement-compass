@@ -38,7 +38,6 @@ function person(overrides: Partial<PersonTaxInput>): PersonTaxInput {
 
 describe('income tax and USC', () => {
   it('matches Dept of Finance Budget 2027 worked example 10 (single, 77, pensioner)', () => {
-    // Occupational pension 22,000 plus State Pension and Living Alone Increase.
     const y2026 = householdTax(r2026, {
       assessment: 'single',
       people: [
@@ -85,7 +84,6 @@ describe('income tax and USC', () => {
       assessment: 'joint',
       people: [person({ age: 67, occupationalPension: 37_000 }), person({ age: 60 })],
     })
-    // Normal: 20% of 37,000 less 4,000 + 2,000 + 490 credits = 910. Marginal relief: 40% of 1,000.
     expect(result.people[0]!.incomeTax).toBeCloseTo(400, 6)
   })
 
@@ -94,14 +92,12 @@ describe('income tax and USC', () => {
       assessment: 'joint',
       people: [person({ employment: 60_000 }), person({})],
     })
-    // 20% of 55,500 + 40% of 4,500, less 4,250 married and 2,125 employee credits.
     expect(oneIncome.people[0]!.incomeTax).toBeCloseTo(6_525, 6)
 
     const twoIncomes = householdTax(r2027, {
       assessment: 'joint',
       people: [person({ employment: 50_000 }), person({ employment: 40_000 })],
     })
-    // Band 93,000 covers all 90,000 at 20%, less 4,250 + 2 x 2,125.
     const total = twoIncomes.people[0]!.incomeTax + twoIncomes.people[1]!.incomeTax
     expect(total).toBeCloseTo(9_500, 6)
   })
@@ -143,7 +139,6 @@ describe('income tax and USC', () => {
       assessment: 'single',
       people: [person({ employment: 60_000, relievableContributions: 6_000 })],
     })
-    // Taxpayer is in the 40% band, so 6,000 saves 2,400 of income tax.
     expect(without.people[0]!.incomeTax - withRelief.people[0]!.incomeTax).toBeCloseTo(2_400, 6)
     expect(withRelief.people[0]!.usc).toBeCloseTo(without.people[0]!.usc, 6)
   })
@@ -211,9 +206,7 @@ describe('standard rate headroom', () => {
 
 describe('State Pension', () => {
   it('pro-rates by total contributions like the DSP worked example', () => {
-    // DSP: 1,817 contributions gives 87.35% of the maximum rate.
     expect(statePensionEntitlement(r2026, { paidYears: 1_817 / 52, creditedYears: 0 })).toBe(0.8735)
-    // Citizens Information: 1,469 gives 70.62%.
     expect(statePensionEntitlement(r2026, { paidYears: 1_469 / 52, creditedYears: 0 })).toBe(0.7062)
   })
 
@@ -311,7 +304,6 @@ describe('rules for future years', () => {
 
 describe('life expectancy', () => {
   it('reproduces CSO period life expectancy at 65 in the base year', () => {
-    // Curtate expectation plus half a year, using 2016 mortality throughout.
     const expectation = (sex: 'male' | 'female') => {
       let p = 1
       let e = 0

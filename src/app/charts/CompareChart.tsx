@@ -8,7 +8,6 @@ import { useElementWidth } from './useElementWidth'
 export interface CompareSeries {
   id: string
   name: string
-  /** Fixed per scenario, so toggling others never repaints it. */
   color: string
   startYear: number
   values: number[]
@@ -55,7 +54,6 @@ export function CompareChart({
     e.preventDefault()
   }
 
-  // End labels, nudged apart only when they would overlap.
   const ends = series
     .map((s) => ({ s, y: y(s.values.at(-1) ?? 0), x: x(s.startYear + s.values.length - 1) }))
     .toSorted((a, b) => a.y - b.y)

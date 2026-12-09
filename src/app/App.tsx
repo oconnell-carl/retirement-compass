@@ -3,7 +3,6 @@ import { Route, Switch } from 'wouter'
 import { Layout } from './Layout'
 import { HomePage } from './pages/HomePage'
 
-// The home page loads straight away; everything else loads when first visited.
 const WizardPage = lazy(() => import('./pages/WizardPage').then((m) => ({ default: m.WizardPage })))
 const PlanPage = lazy(() => import('./plan/PlanPage').then((m) => ({ default: m.PlanPage })))
 const ComparePage = lazy(() =>

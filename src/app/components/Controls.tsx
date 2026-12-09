@@ -50,7 +50,6 @@ export interface ChoiceOption<T extends string> {
   description?: ReactNode
 }
 
-/** A set of radio buttons drawn as a row of segments, or as cards when options have descriptions. */
 export function Choice<T extends string>({
   value,
   onChange,
@@ -163,7 +162,6 @@ export function TextInput({
   )
 }
 
-/** A word with a short explanation on tap or click, for terms like ARF or PRSA. */
 export function Term({ children, explain }: { children: ReactNode; explain: ReactNode }) {
   return (
     <Popover.Root>

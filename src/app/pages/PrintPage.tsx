@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import type { Pension } from '@/engine/types'
 import { usePlanAnalysis } from '@/app/analysis/usePlanAnalysis'
 import { IncomeChart } from '@/app/charts/IncomeChart'
 import { RouteMap } from '@/app/charts/RouteMap'
 import { Button } from '@/app/components/Button'
+import { useAutoPrint } from '@/app/hooks/useAutoPrint'
 import { INVESTMENT_LABELS, PENSION_TYPE_LABELS } from '@/app/lib/labels'
 import { euro, percent } from '@/app/lib/format'
 import { ageNow, nameOf } from '@/app/lib/planHelpers'
@@ -37,11 +38,7 @@ export function PrintPage() {
   const plan = scenario.plan
   const analysis = usePlanAnalysis(plan, { delay: 0 })
 
-  useEffect(() => {
-    if (!analysis.simulation) return
-    const timer = setTimeout(() => window.print(), 400)
-    return () => clearTimeout(timer)
-  }, [analysis.simulation])
+  useAutoPrint(Boolean(analysis.simulation), 400)
 
   const [today] = useState(() =>
     new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' }),

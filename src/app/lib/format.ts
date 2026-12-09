@@ -17,10 +17,6 @@ export function euro(value: number): string {
   return euroFormat.format(Math.round(value))
 }
 
-/**
- * For projected totals, where euro precision would be false precision: €584,000, €12,300,
- * €940. Rounds to three significant figures.
- */
 export function euroRounded(value: number): string {
   const abs = Math.abs(value)
   if (abs < 1_000) return euro(Math.round(value / 10) * 10)
@@ -32,7 +28,6 @@ export function euroCents(value: number): string {
   return euroCentsFormat.format(value)
 }
 
-/** €850, €12k, €1.2m: for axes and tight spaces. */
 export function euroCompact(value: number): string {
   const abs = Math.abs(value)
   const sign = value < 0 ? '-' : ''
@@ -52,7 +47,6 @@ export function percent(value: number, digits = 0): string {
   return `${(value * 100).toFixed(digits)}%`
 }
 
-/** "1 in 4" style odds for a probability, for plain-language summaries. */
 export function oddsInWords(probability: number): string {
   if (probability >= 0.95) return 'almost certain'
   if (probability <= 0.02) return 'less than 1 in 50'

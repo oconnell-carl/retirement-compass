@@ -1,9 +1,3 @@
-/**
- * The lifetime chart: pots and savings in today's money from now to the end of the plan,
- * drawn like a survey map. Monte Carlo percentiles are contour lines with labels on the
- * lines; milestones are trig-point triangles on a track above the plot.
- */
-
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { scaleLinear } from 'd3-scale'
 import { area, curveMonotoneX, line } from 'd3-shape'
@@ -23,7 +17,6 @@ interface RouteMapProps {
   simulation: SimulationSummary | null
   pending?: boolean
   height?: number
-  /** Home page version: no waypoints, hover or table. */
   minimal?: boolean
   title?: string
 }
@@ -39,13 +32,8 @@ interface Waypoint {
 const ROW_HEIGHT = 16
 const CHAR_WIDTH = 6.4
 const MAX_ROWS = 4
-/** Below this width the labels move to a list under the chart. */
 const LABELS_MIN_WIDTH = 600
 
-/**
- * Place labels in rows above the track, like flags: each label starts at its triangle and a
- * thin leader drops to it. A label goes in the lowest row where it does not collide.
- */
 function layoutWaypoints(
   items: Array<{ year: number; label: string; critical: boolean }>,
   x: (year: number) => number,
@@ -99,8 +87,6 @@ export function RouteMap({
 
   const items = useMemo(() => milestoneItems(plan, projection), [projection, plan])
 
-  // The home chart keeps the map language without interaction: the contour labels and one
-  // retirement trig point, when there is room for them.
   const annotateMinimal = minimal && width >= 440
   const minimalMarker = annotateMinimal
     ? items.find((item) => /retire/i.test(item.label))
@@ -157,7 +143,6 @@ export function RouteMap({
       .y((v) => y(v))
       .curve(curveMonotoneX)(steady) ?? ''
 
-  // Label the contours where the band is widest, as a map labels a contour where it has room.
   let labelIndex = 0
   if (hasBands) {
     let widest = -1

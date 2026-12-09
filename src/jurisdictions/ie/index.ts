@@ -27,7 +27,6 @@ function standardFundThreshold(year: number, a: IndexationAssumptions): number {
   const years = Object.keys(SFT_BY_YEAR).map(Number)
   const last = Math.max(...years)
   if (year <= last) return SFT_BY_YEAR[Math.max(year, Math.min(...years))] ?? 2_000_000
-  // From 2030 the SFT follows average weekly earnings and never falls.
   const growth = Math.max(1, (1 + a.inflation) * (1 + a.earningsGrowth))
   return (SFT_BY_YEAR[last] ?? 2_800_000) * growth ** (year - last)
 }
@@ -35,12 +34,6 @@ function standardFundThreshold(year: number, a: IndexationAssumptions): number {
 const scaleBands = (bands: UscBand[], f: number): UscBand[] =>
   bands.map((b) => ({ ...b, upTo: b.upTo === null ? null : b.upTo * f }))
 
-/**
- * Rules for any year. Years after the latest Budget start from its figures and move with the
- * plan's assumptions: tax bands, credits and thresholds with inflation (if indexation is on),
- * State Pension rates with inflation plus any real growth. Lump sum limits, the €2m ARF
- * threshold and the €115,000 relief cap stay fixed, as they have since 2011 to 2015.
- */
 export function rulesForYear(year: number, a: IndexationAssumptions): IeRules {
   const base = latestSnapshot(year)
   const n = Math.max(0, year - base.year)
