@@ -20,6 +20,12 @@
       "src/app/state/store.ts",
       "src/app/pages/HowItWorksPage.tsx",
       "holdout/",
+      "CODEOWNERS",
+      "REVIEW.md",
+      "CLAUDE.md",
+      "docs/known-issues.md",
+      "docs/review-log.md",
+      "docs/walkthroughs/",
       "vite.config.ts",
       "playwright.config.ts",
       ".prettierignore"
