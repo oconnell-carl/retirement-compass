@@ -13,9 +13,10 @@ What that changes for you:
 - **One writer.** Do not spawn subagents that write to this repo. Read-only
   exploration is fine.
 - **Out of scope.** `.github/` (workflows and `.github/cstack/`), `holdout/`,
-  `REVIEW.md`, `docs/known-issues.md`, `docs/walkthroughs/`, `vite.config.ts`,
-  `playwright.config.ts`, and the acceptance criteria in the brief are not yours to
-  edit. If one of them needs to change, say so in the pull request.
+  `CODEOWNERS`, `REVIEW.md`, `docs/known-issues.md`, `docs/review-log.md`,
+  `docs/walkthroughs/`, `vite.config.ts`, `playwright.config.ts`, and the
+  acceptance criteria in the brief are not yours to edit. If one of them needs to
+  change, say so in the pull request.
 - **The pull request is the merge card.** Say what changed, which criteria it meets
   and the evidence for each. Leave the verdict blank — the reviewer sets it. Fill
   "Not verified" even when it is one line.
@@ -29,13 +30,11 @@ not an input — a three-line change to a tax threshold is tier C.
 
 ## Merging
 
-Branch protection is off. This repository is private on a free plan, so GitHub does
-not enforce required status checks: a failing check does not stop a merge. Every
-merge is the owner's click. `cstack-ship` stops at ready for every tier, including
-A, and never enables auto-merge here.
-
-Revisit when the owner moves to a plan with protected branches, or the repository
-becomes public. Then required checks come back on and tier A can merge again.
+Branch protection is enabled on `main` (public repo, solo-owner configuration:
+required status checks `check`, `e2e`, `holdout`, and `tier-floor`, strict
+up-to-date branches, `enforce_admins: true`, `0` required approving reviews).
+Tier A and B changes may merge through the gate once all required checks pass;
+Tier C and D changes always stop at ready for the owner's merge decision.
 
 ## Production
 
