@@ -38,11 +38,13 @@ Tier C and D changes always stop at ready for the owner's merge decision.
 
 ## Production
 
-None yet. The app is a static build with no deploy job and no error stream, so the
-late oracle in the method's stage 6 does not exist here. What stands in for it:
-`npm run build` and the Playwright suite in CI, and the verifier running the change
-locally. A card with an empty "Not verified" section on a non-trivial change is
-wrong: say that there is no production instead.
+Deployed on **Railway** as a static SPA served by Caddy via Railpack.
+
+- **Live URL:** `https://retirement-compass-production.up.railway.app`
+- **Host & region:** Railway (Hobby plan), project and service `retirement-compass`, `production` environment, Amsterdam (`ams`, 1 replica).
+- **Source & deploys:** Connected to `oconnell-carl/retirement-compass` on `main`; every merge to `main` auto-deploys. **PR previews** are enabled (`prDeploys: true`, `botPrEnvironments: false`), creating an ephemeral preview environment and URL for each non-bot pull request.
+- **Build & serving settings:** Builder `RAILPACK` (`npm run build` with Node `>=22.12` from `package.json`, output `dist/`). Service variable `RAILPACK_SPA_OUTPUT_DIR=dist` configures Caddy with `staticIndexFallback: true` so deep links and page refreshes resolve to `index.html`. No backend, database, custom domain, or runtime secrets.
+- **Verification & observability:** The app is client-side only with no error stream or telemetry, so stage 6 still relies on live smoke checks (and PR preview inspection before merge) alongside `npm run build`, `npm run verify:runtime`, and the Playwright suite in CI. A card with an empty "Not verified" section on a non-trivial change is wrong: state what was not verified against live or browser state.
 
 ## Commands
 
