@@ -1,4 +1,4 @@
-# Protected paths — changes require owner review (@oconnell-carl)
+# Protected Tier C paths (solo-owner repo, @oconnell-carl): branch protection enforces required checks with 0 mandatory approvals; Tier C PRs stop for the owner's merge decision.
 /holdout/ @oconnell-carl
 /.github/ @oconnell-carl
 /CODEOWNERS @oconnell-carl
@@ -12,5 +12,7 @@
 /src/app/lib/schema.ts @oconnell-carl
 /src/app/state/store.ts @oconnell-carl
 /src/app/pages/HowItWorksPage.tsx @oconnell-carl
+/package.json @oconnell-carl
 /vite.config.ts @oconnell-carl
 /playwright.config.ts @oconnell-carl
+/.prettierignore @oconnell-carl
