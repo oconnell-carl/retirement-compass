@@ -1,0 +1,54 @@
+diff --git a/src/app/hooks/useWizardStepSync.ts b/src/app/hooks/useWizardStepSync.ts
+new file mode 100644
+index 0000000..bcb3ba0
+--- /dev/null
++++ b/src/app/hooks/useWizardStepSync.ts
+@@ -0,0 +1,12 @@
++import { useEffect, type RefObject } from 'react'
++
++export function useWizardStepSync(
++  index: number,
++  setWizardStep: (step: number) => void,
++  headingRef: RefObject<HTMLHeadingElement | null>,
++): void {
++  useEffect(() => {
++    setWizardStep(index)
++    headingRef.current?.focus()
++  }, [index, setWizardStep, headingRef])
++}
+diff --git a/src/app/pages/WizardPage.tsx b/src/app/pages/WizardPage.tsx
+index 2fc2c80..b03aaf9 100644
+--- a/src/app/pages/WizardPage.tsx
++++ b/src/app/pages/WizardPage.tsx
+@@ -1,9 +1,10 @@
+-import { useEffect, useMemo, useRef } from 'react'
+-import { useLocation, useParams } from 'wouter'
++import { useMemo, useRef } from 'react'
++import { Redirect, useLocation, useParams } from 'wouter'
+ import { project } from '@/engine/projection'
+ import { ireland } from '@/jurisdictions/ie'
+ import { Button } from '@/app/components/Button'
+ import { Icon } from '@/app/components/Icon'
++import { useWizardStepSync } from '@/app/hooks/useWizardStepSync'
+ import { nameOf } from '@/app/lib/planHelpers'
+ import { useAppStore, usePlan } from '@/app/state/store'
+ import { STEPS } from './steps'
+@@ -42,14 +43,11 @@ export function WizardPage() {
+   const index = fromUrl >= 0 ? fromUrl : savedStep
+   const step = STEPS[index]!
+ 
+-  useEffect(() => {
+-    if (fromUrl < 0) navigate(`/start/${STEPS[savedStep]!.slug}`, { replace: true })
+-  }, [fromUrl, savedStep, navigate])
++  useWizardStepSync(index, setWizardStep, headingRef)
+ 
+-  useEffect(() => {
+-    setWizardStep(index)
+-    headingRef.current?.focus()
+-  }, [index, setWizardStep])
++  if (fromUrl < 0) {
++    return <Redirect to={`/start/${STEPS[savedStep]!.slug}`} replace />
++  }
+ 
+   const go = (i: number) => navigate(`/start/${STEPS[i]!.slug}`)
+   const finish = () => {
