@@ -1,0 +1,231 @@
+diff --git a/e2e/app.spec.ts b/e2e/app.spec.ts
+index 7953729..bba0a64 100644
+--- a/e2e/app.spec.ts
++++ b/e2e/app.spec.ts
+@@ -62,6 +62,61 @@ test('plans survive a reload', async ({ page }) => {
+   await expect(page.getByRole('heading', { level: 1 })).toContainText('Aoife')
+ })
+ 
++test('home route map keeps contour labels and retirement trig point visible at narrow desktop widths', async ({
++  page,
++}) => {
++  for (const width of [880, 900, 950, 1000]) {
++    await page.setViewportSize({ width, height: 800 })
++    await page.goto('/')
++
++    const chart = page.getByRole('img', { name: /Your pensions and savings over time/ })
++    await expect(chart).toBeVisible()
++
++    const typicalLabel = chart.locator('text', { hasText: 'typical' })
++    const betterLabel = chart.locator('text', { hasText: '1 in 10 better' })
++    const worseLabel = chart.locator('text', { hasText: '1 in 10 worse' })
++    const trigGroup = chart.locator('g', { has: page.locator('text', { hasText: 'Both retire' }) })
++    const trigLabel = trigGroup.locator('text', { hasText: 'Both retire' })
++    const trigMarker = trigGroup.locator('path')
++    const trigStem = trigGroup.locator('line')
++
++    await expect(typicalLabel).toBeVisible()
++    await expect(betterLabel).toBeVisible()
++    await expect(worseLabel).toBeVisible()
++    await expect(trigLabel).toBeVisible()
++    await expect(trigMarker).toBeVisible()
++    await expect(trigStem).toBeAttached()
++
++    const chartBox = await chart.boundingBox()
++    const trigLabelBox = await trigLabel.boundingBox()
++    const trigMarkerBox = await trigMarker.boundingBox()
++    const typicalBox = await typicalLabel.boundingBox()
++    const betterBox = await betterLabel.boundingBox()
++    const worseBox = await worseLabel.boundingBox()
++
++    expect(chartBox).not.toBeNull()
++    expect(trigLabelBox).not.toBeNull()
++    expect(trigMarkerBox).not.toBeNull()
++    expect(typicalBox).not.toBeNull()
++    expect(betterBox).not.toBeNull()
++    expect(worseBox).not.toBeNull()
++
++    expect(chartBox!.width).toBeGreaterThanOrEqual(440)
++    if (width >= 900) {
++      expect(chartBox!.width).toBeLessThan(600)
++    }
++
++    for (const box of [trigLabelBox!, trigMarkerBox!, typicalBox!, betterBox!, worseBox!]) {
++      expect(box.width).toBeGreaterThan(0)
++      expect(box.height).toBeGreaterThan(0)
++      expect(box.x).toBeGreaterThanOrEqual(chartBox!.x - 1)
++      expect(box.x + box.width).toBeLessThanOrEqual(chartBox!.x + chartBox!.width + 1)
++      expect(box.y).toBeGreaterThanOrEqual(chartBox!.y - 1)
++      expect(box.y + box.height).toBeLessThanOrEqual(chartBox!.y + chartBox!.height + 1)
++    }
++  }
++})
++
+ for (const colorScheme of ['light', 'dark'] as const) {
+   test.describe(`accessibility (${colorScheme})`, () => {
+     test.use({ colorScheme })
+diff --git a/src/app/pages/WizardPage.test.tsx b/src/app/pages/WizardPage.test.tsx
+new file mode 100644
+index 0000000..2c5c156
+--- /dev/null
++++ b/src/app/pages/WizardPage.test.tsx
+@@ -0,0 +1,159 @@
++import { useRef } from 'react'
++import { cleanup, render, screen, waitFor } from '@testing-library/react'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { Route, Router, Switch } from 'wouter'
++import { memoryLocation } from 'wouter/memory-location'
++import { useWizardStepSync } from '@/app/hooks/useWizardStepSync'
++import { useAppStore } from '@/app/state/store'
++import { STEPS } from './steps'
++import { WizardPage } from './WizardPage'
++
++function HookHarness({
++  index,
++  mounted,
++  setWizardStep,
++}: {
++  index: number
++  mounted: boolean
++  setWizardStep: (step: number) => void
++}) {
++  const headingRef = useRef<HTMLHeadingElement>(null)
++  useWizardStepSync(index, mounted, setWizardStep, headingRef)
++  return (
++    <h1 id="step-title" ref={headingRef} tabIndex={-1}>
++      Step {index}
++    </h1>
++  )
++}
++
++describe('useWizardStepSync', () => {
++  afterEach(() => {
++    cleanup()
++  })
++
++  it('skips step sync and focus while unmounted and runs them once mounted for the same index', () => {
++    const setWizardStep = vi.fn()
++    const { rerender } = render(
++      <HookHarness index={2} mounted={false} setWizardStep={setWizardStep} />,
++    )
++
++    expect(setWizardStep).not.toHaveBeenCalled()
++    expect(document.activeElement).toBe(document.body)
++
++    rerender(<HookHarness index={2} mounted setWizardStep={setWizardStep} />)
++
++    expect(setWizardStep).toHaveBeenCalledTimes(1)
++    expect(setWizardStep).toHaveBeenCalledWith(2)
++    expect(screen.getByRole('heading', { level: 1, name: 'Step 2' })).toHaveFocus()
++  })
++})
++
++describe('WizardPage bare /start redirect', () => {
++  const originalSetWizardStep = useAppStore.getState().setWizardStep
++
++  beforeEach(() => {
++    vi.stubGlobal(
++      'ResizeObserver',
++      class {
++        observe() {}
++        unobserve() {}
++        disconnect() {}
++      },
++    )
++    useAppStore.getState().clearEverything()
++    useAppStore.setState({ setWizardStep: originalSetWizardStep })
++  })
++
++  afterEach(() => {
++    cleanup()
++    vi.unstubAllGlobals()
++    useAppStore.setState({ setWizardStep: originalSetWizardStep })
++    useAppStore.getState().clearEverything()
++  })
++
++  it('redirects bare /start to /start/<savedStep> without premature sync and focuses the resolved heading', async () => {
++    const savedIndex = 2
++    const savedStep = STEPS[savedIndex]!
++    const memory = memoryLocation({ path: '/start', record: true })
++    const syncCalls: Array<{ step: number; path: string | undefined; headingPresent: boolean }> = []
++
++    useAppStore.setState({
++      wizardStep: savedIndex,
++      setWizardStep: (step: number) => {
++        syncCalls.push({
++          step,
++          path: memory.history.at(-1),
++          headingPresent: document.getElementById('step-title') !== null,
++        })
++        originalSetWizardStep(step)
++      },
++    })
++
++    render(
++      <Router hook={memory.hook} searchHook={memory.searchHook}>
++        <Switch>
++          <Route path="/start" component={WizardPage} />
++          <Route path="/start/:step" component={WizardPage} />
++        </Switch>
++      </Router>,
++    )
++
++    const heading = await screen.findByRole('heading', { level: 1, name: savedStep.title })
++
++    await waitFor(() => {
++      expect(heading).toHaveFocus()
++    })
++
++    expect(memory.history).toEqual([`/start/${savedStep.slug}`])
++    expect(syncCalls).toEqual([
++      {
++        step: savedIndex,
++        path: `/start/${savedStep.slug}`,
++        headingPresent: true,
++      },
++    ])
++  })
++
++  it('redirects an unknown /start/:step slug to /start/<savedStep> without premature sync', async () => {
++    const savedIndex = 1
++    const savedStep = STEPS[savedIndex]!
++    const memory = memoryLocation({ path: '/start/not-a-step', record: true })
++    const syncCalls: Array<{ step: number; path: string | undefined; headingPresent: boolean }> = []
++
++    useAppStore.setState({
++      wizardStep: savedIndex,
++      setWizardStep: (step: number) => {
++        syncCalls.push({
++          step,
++          path: memory.history.at(-1),
++          headingPresent: document.getElementById('step-title') !== null,
++        })
++        originalSetWizardStep(step)
++      },
++    })
++
++    render(
++      <Router hook={memory.hook} searchHook={memory.searchHook}>
++        <Switch>
++          <Route path="/start" component={WizardPage} />
++          <Route path="/start/:step" component={WizardPage} />
++        </Switch>
++      </Router>,
++    )
++
++    const heading = await screen.findByRole('heading', { level: 1, name: savedStep.title })
++
++    await waitFor(() => {
++      expect(heading).toHaveFocus()
++    })
++
++    expect(memory.history).toEqual([`/start/${savedStep.slug}`])
++    expect(syncCalls).toEqual([
++      {
++        step: savedIndex,
++        path: `/start/${savedStep.slug}`,
++        headingPresent: true,
++      },
++    ])
++  })
++})
