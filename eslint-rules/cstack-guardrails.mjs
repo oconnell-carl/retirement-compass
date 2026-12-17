@@ -194,7 +194,7 @@ export const cstackGuardrailsPlugin = {
               context.report({
                 node,
                 message:
-                  'Direct useEffect in product components is forbidden. Derive state during render, run side effects in event handlers, or extract a reusable primitive hook into src/client/hooks/.',
+                  'Direct useEffect in product components is forbidden. Derive state during render, run side effects in event handlers, or extract a reusable primitive hook into src/app/hooks/.',
               })
             }
           },
@@ -211,7 +211,7 @@ export const cstackGuardrailsPlugin = {
               context.report({
                 node,
                 message:
-                  'Direct useEffect in product components is forbidden. Derive state during render, run side effects in event handlers, or extract a reusable primitive hook into src/client/hooks/.',
+                  'Direct useEffect in product components is forbidden. Derive state during render, run side effects in event handlers, or extract a reusable primitive hook into src/app/hooks/.',
               })
             }
           },
@@ -235,7 +235,7 @@ export const cstackGuardrailsPlugin = {
             if (!timerName) return
             context.report({
               node,
-              message: `Raw imperative timer '${timerName}' is forbidden here. Use AbortSignal.timeout or node:timers/promises on the server, or a lifecycle-safe primitive in src/client/hooks/ on the client.`,
+              message: `Raw imperative timer '${timerName}' is forbidden here. Use AbortSignal.timeout or node:timers/promises on the server, or a lifecycle-safe primitive in src/app/hooks/ on the client.`,
             })
           },
         }
