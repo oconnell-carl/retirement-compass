@@ -25,5 +25,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/test/invariants.suppression.test.ts"]
+  "exclude": ["src/test/invariants.*.test.ts"]
 }

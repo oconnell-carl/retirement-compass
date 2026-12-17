@@ -23,6 +23,6 @@
     "playwright.config.ts",
     "e2e",
     "scripts",
-    "src/test/invariants.suppression.test.ts"
+    "src/test/invariants.*.test.ts"
   ]
 }
