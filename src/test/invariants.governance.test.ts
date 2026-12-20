@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -81,9 +82,49 @@ describe('Governance parity invariants', () => {
     const tierProtectedPaths = [...tierCPaths, ...tierDPaths]
 
     expect(new Set(tierProtectedPaths).size).toBe(tierProtectedPaths.length)
-    expect(tierProtectedPaths).toContain('holdout/')
-    expect(codeownersPaths).toContain('holdout/')
+    const requiredProtectedPaths = [
+      'holdout/',
+      'eslint-rules/',
+      'eslint.config.mjs',
+      'review-evals/',
+      'src/test/invariants.suppression.test.ts',
+    ]
+    for (const requiredPath of requiredProtectedPaths) {
+      expect(tierProtectedPaths).toContain(requiredPath)
+      expect(codeownersPaths).toContain(requiredPath)
+    }
     expect(codeownersPaths.toSorted()).toEqual(tierProtectedPaths.toSorted())
+  })
+
+  it('enforces Tier C in tier-floor.py for lint guardrails, review evals, and suppression invariants', () => {
+    const tierFloorScript = path.join(repoRoot, '.github/cstack/tier-floor.py')
+    const tierMapPath = path.join(repoRoot, '.github/cstack/tier-map.json')
+    const protectedSamples = [
+      'eslint-rules/cstack-guardrails.mjs',
+      'eslint.config.mjs',
+      'review-evals/README.md',
+      'src/test/invariants.suppression.test.ts',
+    ]
+
+    for (const samplePath of protectedSamples) {
+      const belowFloor = spawnSync(
+        'python3',
+        [tierFloorScript, '--map', tierMapPath, '--files', '-', '--declared', 'B'],
+        { input: `${samplePath}\n`, encoding: 'utf8' },
+      )
+      expect(belowFloor.error).toBeUndefined()
+      expect(belowFloor.status).toBe(1)
+      expect(belowFloor.stdout).toContain('Floor: C')
+
+      const atFloor = spawnSync(
+        'python3',
+        [tierFloorScript, '--map', tierMapPath, '--files', '-', '--declared', 'C'],
+        { input: `${samplePath}\n`, encoding: 'utf8' },
+      )
+      expect(atFloor.error).toBeUndefined()
+      expect(atFloor.status).toBe(0)
+      expect(atFloor.stdout).toContain('Floor: C')
+    }
   })
 
   it('keeps package.json test, test:watch, and test:watch:ui node/jsdom globs in parity', () => {

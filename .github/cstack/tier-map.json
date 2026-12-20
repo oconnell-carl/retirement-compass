@@ -28,7 +28,11 @@
       "docs/walkthroughs/",
       "vite.config.ts",
       "playwright.config.ts",
-      ".prettierignore"
+      ".prettierignore",
+      "eslint-rules/",
+      "eslint.config.mjs",
+      "review-evals/",
+      "src/test/invariants.suppression.test.ts"
     ],
     "D": []
   },

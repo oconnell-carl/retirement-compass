@@ -16,3 +16,7 @@
 /vite.config.ts @oconnell-carl
 /playwright.config.ts @oconnell-carl
 /.prettierignore @oconnell-carl
+/eslint-rules/ @oconnell-carl
+/eslint.config.mjs @oconnell-carl
+/review-evals/ @oconnell-carl
+/src/test/invariants.suppression.test.ts @oconnell-carl
