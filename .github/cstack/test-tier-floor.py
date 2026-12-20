@@ -2,6 +2,8 @@
 """Regression tests for tier-floor.py. Run: python3 -I .github/cstack/test-tier-floor.py"""
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -176,24 +178,55 @@ def run(files, declared, null=False, tier_map=None, map_path=None):
         return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def run_isolated_shadow_case():
+def run_isolated_shadow_cases():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
-        (d / "json.py").write_text('raise RuntimeError("shadowed json imported")\n', encoding="utf-8")
-        (d / "argparse.py").write_text('raise RuntimeError("shadowed argparse imported")\n', encoding="utf-8")
+        for mod in ("json.py", "argparse.py", "re.py"):
+            (d / mod).write_text(
+                f'raise RuntimeError("shadowed {mod} imported")\n', encoding="utf-8"
+            )
+        copied_script = d / "tier-floor.py"
+        shutil.copy2(SCRIPT.resolve(), copied_script)
         (d / "files.txt").write_text(".github/workflows/cstack-tier.yml\n", encoding="utf-8")
-        cmd = [
-            sys.executable,
-            "-I",
-            str(SCRIPT.resolve()),
-            "--map",
-            str(PROJECT_MAP.resolve()),
-            "--files",
-            str(d / "files.txt"),
-            "--declared",
-            "C",
-        ]
-        return subprocess.run(cmd, cwd=d, capture_output=True, text=True)
+        (d / "event.json").write_text(
+            json.dumps({"pull_request": {"body": "**Tier:** C\n"}}), encoding="utf-8"
+        )
+        env = dict(os.environ, PYTHONPATH=str(d), GITHUB_EVENT_PATH=str(d / "event.json"))
+
+        script_res = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(copied_script),
+                "--map",
+                str(PROJECT_MAP.resolve()),
+                "--files",
+                str(d / "files.txt"),
+                "--declared",
+                "C",
+            ],
+            cwd=d,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+
+        inline_code = (
+            "import json, os, re\n"
+            'with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:\n'
+            '    body = (json.load(f).get("pull_request") or {}).get("body") or ""\n'
+            r'm = re.search(r"\*\*Tier:(?:\*\*[ \t]*|[ \t]*)([ABCD])\b", body)'
+            "\n"
+            'print(m.group(1) if m else "")\n'
+        )
+        inline_res = subprocess.run(
+            [sys.executable, "-I", "-c", inline_code],
+            cwd=d,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        return script_res, inline_res
 
 
 def main():
@@ -206,7 +239,7 @@ def main():
         (PROJECT_MAP_CASES, False, None, PROJECT_MAP),
         (PRECEDENCE_CASES, False, PRECEDENCE_MAP, None),
     ]
-    total = sum(len(cases) for cases, _, _, _ in suites) + len(INVALID_RECURSIVE_PATTERNS) + 1
+    total = sum(len(cases) for cases, _, _, _ in suites) + len(INVALID_RECURSIVE_PATTERNS) + 2
     for cases, null, tier_map, map_path in suites:
         for files, declared, expected, why in cases:
             got = run(files, declared, null=null, tier_map=tier_map, map_path=map_path)
@@ -223,12 +256,17 @@ def main():
             print(f"FAIL {why}\n  pattern={bad_pattern!r}\n"
                   f"  expected 2, got {got.returncode}\n"
                   f"  stdout: {got.stdout.strip()}\n  stderr: {got.stderr.strip()}")
-    got = run_isolated_shadow_case()
-    if got.returncode != 0:
+    script_res, inline_res = run_isolated_shadow_cases()
+    if script_res.returncode != 0:
         failures += 1
-        print("FAIL python3 -I ignores hostile cwd json.py/argparse.py when running tier-floor.py\n"
-              f"  expected 0, got {got.returncode}\n"
-              f"  stdout: {got.stdout.strip()}\n  stderr: {got.stderr.strip()}")
+        print("FAIL python3 -I ignores hostile script-dir/PYTHONPATH json.py/argparse.py when running tier-floor.py\n"
+              f"  expected 0, got {script_res.returncode}\n"
+              f"  stdout: {script_res.stdout.strip()}\n  stderr: {script_res.stderr.strip()}")
+    if inline_res.returncode != 0 or inline_res.stdout.strip() != "C":
+        failures += 1
+        print("FAIL python3 -I -c ignores hostile cwd/PYTHONPATH json.py/re.py when parsing GITHUB_EVENT_PATH\n"
+              f"  expected (0, 'C'), got ({inline_res.returncode}, {inline_res.stdout.strip()!r})\n"
+              f"  stderr: {inline_res.stderr.strip()}")
     print(f"{total - failures}/{total} cases pass")
     return 1 if failures else 0
 
